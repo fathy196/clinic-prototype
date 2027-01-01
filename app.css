@@ -325,3 +325,10 @@ textarea.inp{height:80px;padding:12px 14px;resize:none;line-height:1.6}
 .way-btn{display:inline-flex;align-items:center;gap:6px;margin-top:9px;background:#F4FBF9;color:#0F766E;border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:800;box-shadow:0 0 0 1.2px #CFE5DE}
 .way-chip{display:flex;align-items:center;gap:7px;margin-top:9px;background:#DEF5EE;color:#0C7A66;border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:800}
 .step{width:30px;height:30px;border-radius:10px;background:#F1F7F5;color:#0F766E;font-size:16px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 1px #E2EFEA}
+
+/* ---- city / area ---- */
+.city-chip{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:800;margin-inline-end:5px}
+.acard{flex:none;width:120px;background:#fff;border-radius:16px;padding:11px;text-align:right;box-shadow:0 0 0 1px #E8F1EE}
+.city-bd{position:absolute;inset:0;background:rgba(11,59,54,.42);z-index:60}
+.city-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:14px 14px 18px;z-index:61;box-shadow:0 -18px 40px -20px rgba(11,59,54,.55);max-height:76%;display:flex;flex-direction:column}
+.city-scroll{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

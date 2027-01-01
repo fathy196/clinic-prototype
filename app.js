@@ -64,29 +64,77 @@ function ic(n, s = 20, extra = '') {
 }
 
 /* ---------- data ---------- */
-const DOCTORS = [
-  { id:'hala',   name:'د. هالة منصور',       spec:'أسنان تجميلي',  price:300, rating:'4.8', km:'1.2', next:'النهارده',  time:'7:30 PM', today:true,
-    clinic:'عيادة النيل · المشاية السفلية', years:'12', patients:'4200', reviews:'312', img:'card-hala', av:'dr-hala',
+const AVS = ['dr-hala', 'dr-mariam', 'dr-karim', 'dr-sara'];
+const SPEC_GROUPS = [
+  { key:'dental',   t:'أسنان', icon:'tooth',   n:12, range:[250, 450], specs:['أسنان تجميلي', 'تقويم أسنان', 'علاج جذور', 'تنظيف وتبييض'] },
+  { key:'kids',     t:'أطفال', icon:'smile',   n:6,  range:[200, 350], specs:['أسنان أطفال', 'طب أطفال'] },
+  { key:'internal', t:'باطنة', icon:'stetho',  n:9,  range:[200, 400], specs:['باطنة عامة', 'جهاز هضمي', 'قلب وأوعية', 'سكر وغدد'] },
+  { key:'derma',    t:'جلدية', icon:'sparkle', n:8,  range:[250, 450], specs:['جلدية وتجميل', 'علاج حب الشباب', 'ليزر وتجميل'] }
+];
+const NAMES = ['أحمد','منى','يوسف','نهى','عمرو','رنا','طارق','دينا','مصطفى','هند','شريف','ياسمين','خالد','نور','إيهاب','سلمى','عادل','مي','حسام','رانيا','أيمن','شيماء','وليد','منال','سامح','أمينة','فادي','غادة','باسم','لبنى','حازم','إيمان','تامر','سوزان','رامي','هبة'];
+const LASTN = ['السيد','إبراهيم','الشربيني','الحلواني','الشاذلي','عبد الله','النجار','الطحاوي','بدوي','شعبان','الزناتي','قنديل','عوض','رمضان','الشرقاوي','الديب','سليم','فهمي','عبد العال','مبارك'];
+const CLINICS = ['عيادة النيل · المشاية السفلية','مركز النيل للجلدية · شارع الجيش','عيادة النيل · فرع المشاية العليا','مركز الشفاء · شارع الجمهورية','عيادة الرحمة · شارع قناة السويس'];
+const NEXTS = [['النهارده', '7:30 PM', true], ['بكرة', '11:00 AM', false], ['الأحد', '4:30 PM', false], ['الخميس', '6:00 PM', true]];
+const CITIES = [
+  { k:'mansoura', t:'المنصورة', areas:['المشاية', 'توريل', 'الجامعة', 'وسط البلد'] },
+  { k:'bilqas',   t:'بلقاس',   areas:['وسط البلد', 'شارع البحر', 'الزهور'] },
+  { k:'damietta', t:'دمياط',   areas:['الشهابية', 'فارسكور', 'وسط البلد'] },
+  { k:'talkha',   t:'طلخا',    areas:['وسط البلد', 'المعدية', 'شارع الجيش'] }
+];
+
+const BASE_DOCTORS = [
+  { id:'hala',   key:'dental', name:'د. هالة منصور',      spec:'أسنان تجميلي',  price:300, rating:'4.8', km:'1.2', next:'النهارده', time:'7:30 PM', today:true,
+    city:'mansoura', area:'المشاية', clinic:'عيادة النيل · المشاية السفلية', years:'12', patients:'4200', reviews:'312', img:'card-hala', av:'dr-hala',
     about:'أخصائية تجميل الأسنان وتجميل الابتسامة، خبرة ١٢ سنة في تبييض الأسنان والفينير والتركيبات الثابتة.' },
-  { id:'mariam', name:'د. مريم عبد الرحمن',  spec:'تقويم أسنان',   price:350, rating:'4.9', km:'1.8', next:'بكرة',      time:'11:00 AM', today:false,
-    clinic:'عيادة النيل · المشاية السفلية', years:'9', patients:'3100', reviews:'268', img:'card-mariam', av:'dr-mariam',
+  { id:'mariam', key:'dental', name:'د. مريم عبد الرحمن', spec:'تقويم أسنان',   price:350, rating:'4.9', km:'1.8', next:'بكرة', time:'11:00 AM', today:false,
+    city:'mansoura', area:'المشاية', clinic:'عيادة النيل · المشاية السفلية', years:'9', patients:'3100', reviews:'268', img:'card-mariam', av:'dr-mariam',
     about:'أخصائية تقويم الأسنان للأطفال والكبار، متابعة تقويم معدني وشفاف.' },
-  { id:'karim',  name:'د. كريم فتحي',        spec:'جلدية وتجميل',  price:250, rating:'4.7', km:'2.4', next:'بكرة',      time:'4:30 PM', today:false,
-    clinic:'مركز النيل للجلدية · شارع الجيش', years:'7', patients:'2600', reviews:'194', av:'dr-karim',
+  { id:'karim',  key:'derma',  name:'د. كريم فتحي',       spec:'جلدية وتجميل',  price:250, rating:'4.7', km:'2.4', next:'بكرة', time:'4:30 PM', today:false,
+    city:'mansoura', area:'توريل', clinic:'مركز النيل للجلدية · شارع الجيش', years:'7', patients:'2600', reviews:'194', av:'dr-karim',
     about:'استشاري جلدية وتجميل، متابعة حب الشباب والبقع والعلاج بالليزر.' },
-  { id:'sara',   name:'د. سارة الجندي',      spec:'أسنان أطفال',   price:280, rating:'4.6', km:'3.1', next:'الأحد',     time:'11:00 AM', today:false,
-    clinic:'عيادة النيل · فرع المشاية العليا', years:'6', patients:'1900', reviews:'151', av:'dr-sara',
+  { id:'sara',   key:'kids',   name:'د. سارة الجندي',     spec:'أسنان أطفال',   price:280, rating:'4.6', km:'3.1', next:'الأحد', time:'11:00 AM', today:false,
+    city:'mansoura', area:'الجامعة', clinic:'عيادة النيل · فرع المشاية العليا', years:'6', patients:'1900', reviews:'151', av:'dr-sara',
     about:'أخصائية أسنان أطفال، تعامل مع الأطفال من ٣ سنين، وحشوات الألبان.' }
 ];
+
+const AREA_SLOTS = [];
+CITIES.forEach((c, ci) => { const reps = ci === 0 ? 3 : 2; c.areas.forEach(a => { for (let r = 0; r < reps; r++) AREA_SLOTS.push({ city: c.k, area: a }); }); });
+let DI = 0;
+const DOCTORS = [];
+SPEC_GROUPS.forEach((g, gi) => {
+  DOCTORS.push(...BASE_DOCTORS.filter(d => d.key === g.key));
+  const extra = g.n - BASE_DOCTORS.filter(d => d.key === g.key).length;
+  for (let i2 = 0; i2 < extra; i2++) {
+    const nm = NAMES[(gi * 13 + i2 * 5) % NAMES.length] + ' ' + LASTN[(gi * 7 + i2 * 3) % LASTN.length];
+    const sp = g.specs[(gi + i2) % g.specs.length];
+    const nx = NEXTS[(gi + i2) % NEXTS.length];
+    const yrs = 4 + ((gi * 3 + i2 * 2) % 16);
+    DOCTORS.push({
+      id: 'g' + gi + '-' + i2, key: g.key, name: 'د. ' + nm, spec: sp,
+      price: g.range[0] + ((gi * 3 + i2 * 2) % 5) * 50,
+      rating: (4.4 + ((gi + i2 * 3) % 7) * 0.1).toFixed(1),
+      km: (0.8 + ((gi * 5 + i2 * 4) % 30) / 10).toFixed(1),
+      next: nx[0], time: nx[1], today: nx[2],
+      clinic: CLINICS[(gi + i2) % CLINICS.length], years: String(yrs),
+      patients: String(800 + ((i2 * 137 + gi * 89) % 4000)),
+      reviews: String(60 + ((i2 * 31 + gi * 17) % 320)),
+      av: AVS[(gi + i2) % AVS.length],
+      city: AREA_SLOTS[DI % AREA_SLOTS.length].city,
+      area: AREA_SLOTS[DI++ % AREA_SLOTS.length].area,
+      about: 'أخصائي ' + sp + '، خبرة ' + yrs + ' سنة في التشخيص والعلاج والمتابعة الدورية.'
+    });
+  }
+});
+const SPECS = SPEC_GROUPS.map(g => ({ t: g.t, key: g.key, icon: g.icon, n: DOCTORS.filter(d => d.key === g.key).length }));
+const specName = k => (SPEC_GROUPS.find(g => g.key === k) || {}).t || 'كل التخصصات';
+const cityDef = k => CITIES.find(c => c.k === k) || CITIES[0];
+const cityName = k => cityDef(k).t;
+const cityCount = k => DOCTORS.filter(d => d.city === k).length;
+const areaCount = (k, a) => DOCTORS.filter(d => d.city === k && d.area === a).length;
+const inCity = k => DOCTORS.filter(d => d.city === k);
 const doc = id => DOCTORS.find(d => d.id === id) || DOCTORS[0];
-
-const SPECS = [
-  { t:'أسنان',  n:12, icon:'tooth' },
-  { t:'أطفال',  n:6,  icon:'smile' },
-  { t:'جلدية',  n:8,  icon:'sparkle' },
-  { t:'باطنة',  n:9,  icon:'stetho' }
-];
-
+const slotsOf = d => d.free || SLOTS.filter((sl, i2) => (i2 + d.id.length) % 3 !== 1);
+const takenFor = d => SLOTS.filter(sl => !slotsOf(d).includes(sl) || TAKEN.includes(sl));
 const WEEK = [
   { d:'السبت',  n:'٢٦' }, { d:'الأحد',  n:'٢٧' }, { d:'الاثنين', n:'٢٨' },
   { d:'الثلاثاء', n:'٢٩' }, { d:'الأربعاء', n:'٣٠' }, { d:'الخميس', n:'٣١' }, { d:'الجمعة', n:'١' }
@@ -124,7 +172,7 @@ const S = {
   day: 'الخميس ٣١',
   slot: '٧:٣٠ م',
   method: 'instapay',
-  filter: 'الكل',
+  filter: 'الأقرب ليك', spec: 'all', city: 'mansoura', area: 'الكل',
   ptab: 'الجاية',
   appts: [
     { id:'a1', doc:'hala', when:'الخميس ٣١ ديسمبر · ٥:٣٠ م', short:'الخميس ٣١ ديسمبر', time:'٥:٣٠ م',
@@ -307,7 +355,7 @@ ${hdr({ sub:'خطوة ٢ من ٢', title:'كود التحقق', icon:'chevR', ba
 P['p-home'] = () => {
   const next = S.appts.find(a => a.status === 'مؤكد');
   return page(`
-${hdr({ sub:'الخميس ٣١ ديسمبر', title:'صباح الخير، محمد', icon:'bell', iconGo:'p-notifications',
+${hdr({ sub:`<button class="city-chip" data-go="p-cityswitch">${ic('pin', 12)} ${cityName(S.city)} ${ic('chevL', 11)}</button> · الخميس ٣١ ديسمبر`, title:'صباح الخير، محمد', icon:'bell', iconGo:'p-notifications',
   search:'دور على دكتور أو تخصص' })}
 ${sheet(next ? `
   <button class="row" style="padding:4px" data-go="p-appt/a1">
@@ -328,14 +376,22 @@ ${sheet(next ? `
 <div class="content">
   ${sec('التخصصات', 'كل التخصصات', 'p-doctors')}
   <div class="grid2">
-    ${SPECS.map(s => `<button class="spec" data-go="p-doctors">
-      <div class="icbox">${ic(s.icon, 20)}</div>
-      <div><div class="nm">${s.t}</div><div class="sm">${AR(s.n)} دكتور</div></div></button>`).join('')}
+    ${SPECS.map(g => `<button class="spec" data-go="p-doctors/${g.key}">
+      <div class="icbox">${ic(g.icon, 20)}</div>
+      <div><div class="nm">${g.t}</div><div class="sm">${AR(g.n)} دكتور</div></div></button>`).join('')}
   </div>
 
-  ${sec('أطباء قريبين منك', 'الكل', 'p-doctors')}
+  ${sec('المناطق', `كل مناطق ${cityName(S.city)}`, 'p-area/الكل')}
   <div class="hscroll">
-    ${DOCTORS.map(d => `<button class="dcard" data-go="p-doctor/${d.id}">
+    ${cityDef(S.city).areas.map(a2 => `<button class="acard" data-go="p-area/${a2}">
+      <div class="b7 f12.5">${a2}</div>
+      <div class="tiny" style="margin-top:3px">${AR(areaCount(S.city, a2))} دكتور</div>
+    </button>`).join('')}
+  </div>
+
+  ${sec('أطباء قريبين منك', 'الكل', 'p-area/الكل')}
+  <div class="hscroll">
+    ${inCity(S.city).sort((a, b) => +a.km - +b.km).slice(0, 8).map(d => `<button class="dcard" data-go="p-doctor/${d.id}">
       <img class="ph" src="${IMG[d.img] || IMG[d.av] || ''}" alt="">
       <div class="b">
         <div class="nm">${d.name}</div>
@@ -355,11 +411,20 @@ ${sheet(next ? `
 </div>`, 'p', 'p-home');
 };
 
-P['p-doctors'] = () => {
-  const list = sortedDocs();
+P['p-doctors'] = (id) => {
+  S.spec = id || 'all';
+  const key = S.spec;
+  const arr = key === 'all' ? DOCTORS.slice() : DOCTORS.filter(d => d.key === key);
+  const list = sortedDocs(arr);
+  const title = key === 'all' ? 'كل الدكاترة' : 'دكاترة ' + specName(key);
   return page(`
-${hdr({ sub:`${AR(12)} دكتور في المنصورة`, title:'دكاترة الأسنان', icon:'chevR', back:true, search:'دور على دكتور أو تخصص' })}
-${sheet(`<div class="filters" id="filters">
+${hdr({ sub:`${AR(arr.length)} دكتور في المنصورة`, title, icon:'chevR', back:true, search:'دور على دكتور أو تخصص' })}
+${sheet(`
+<div class="filters" id="specFilters">
+  <button class="fchip ${key === 'all' ? 'on' : ''}" data-act="spec" data-val="all">الكل ${AR(DOCTORS.length)}</button>
+  ${SPECS.map(g => `<button class="fchip ${key === g.key ? 'on' : ''}" data-act="spec" data-val="${g.key}">${g.t} ${AR(g.n)}</button>`).join('')}
+</div>
+<div class="filters" id="filters" style="margin-top:6px">
   ${['الأقرب ليك','الأعلى تقييم','أرخص كشف','متاح النهارده'].map(f => `<button class="fchip ${S.filter === f ? 'on' : ''}" data-act="filter" data-val="${f}">${f}</button>`).join('')}
 </div>`)}
 <div class="content" style="padding-top:2px">
@@ -380,8 +445,8 @@ ${hdr({ sub:'بحث', title:'بتدور على إيه؟', icon:'chevR', back:tru
   <div class="card" id="searchResults">${docRows(DOCTORS)}</div>
 </div>`, 'p', 'p-home');
 
-function sortedDocs() {
-  const arr = DOCTORS.slice();
+function sortedDocs(src) {
+  const arr = (src || DOCTORS).slice();
   if (S.filter === 'الأعلى تقييم') arr.sort((a, b) => +b.rating - +a.rating);
   else if (S.filter === 'أرخص كشف') arr.sort((a, b) => a.price - b.price);
   else if (S.filter === 'متاح النهارده') return arr.filter(d => d.today);
@@ -408,7 +473,7 @@ function docRows(arr) {
 P['p-doctor'] = (id) => {
   const d = doc(id || 'hala');
   S.doctor = d.id;
-  const free = SLOTS.filter(s => !TAKEN.includes(s));
+  const free = slotsOf(d).filter(sl => !TAKEN.includes(sl));
   return page(`
 ${hdr({ sub:`${d.spec} · ${money(d.price)}`, title:d.name, icon:'chevR', back:true })}
 ${sheet(`
@@ -430,9 +495,9 @@ ${sheet(`
   ${sec('نبذة')}
   <div class="card pad"><div class="f12" style="line-height:1.85;color:#3E5551">${d.about}</div></div>
 
-  ${sec('أقرب مواعيد متاحة', 'كل المواعيد', 'p-booking')}
+  ${sec('أقرب مواعيد متاحة', 'كل المواعيد', 'p-booking/' + d.id)}
   <div class="grid2">
-    ${free.slice(0, 4).map((s, i) => `<button class="slot ${i === 3 ? 'on' : ''}" data-go="p-booking">${i === 3 ? 'النهارده ' : ''}${s}</button>`).join('')}
+    ${free.slice(0, 4).map((sl, i) => `<button class="slot ${i === 3 ? 'on' : ''}" data-go="p-booking/${d.id}">${i === 3 ? 'النهارده ' : ''}${sl}</button>`).join('')}
   </div>
 
   ${sec('العيادة')}
@@ -450,7 +515,7 @@ ${sheet(`
   </div>
 
   <div class="cta" style="margin-top:16px">
-    <button class="btn" data-go="p-booking">${ic('cal', 19)} احجز ميعاد · ${money(d.price)}</button>
+    <button class="btn" data-go="p-booking/${d.id}">${ic('cal', 19)} احجز ميعاد · ${money(d.price)}</button>
     <button class="btn ghost sm mt6" data-act="call">${ic('phone', 17)} اتصل بالعيادة</button>
   </div>
 </div>`, 'p', 'p-home');
@@ -459,6 +524,8 @@ ${sheet(`
 P['p-booking'] = (id) => {
   const d = doc(id || S.doctor);
   S.doctor = d.id;
+  const slots = slotsOf(d), taken = takenFor(d);
+  if (!slots.includes(S.slot) && slots.length) S.slot = slots[0];
   return page(`
 ${hdr({ sub:`${d.spec} · ${money(d.price)} · ٢٠ دقيقة`, title:`احجز مع ${d.name.split(' ')[0]} ${d.name.split(' ')[1]}`, icon:'chevR', back:true })}
 ${sheet(`<div class="flex center-a gap10">
@@ -477,9 +544,9 @@ ${sheet(`<div class="flex center-a gap10">
     ${WEEK.map(w => `<button class="day ${S.day === w.d + ' ' + w.n ? 'on' : ''}" data-act="day" data-val="${w.d} ${w.n}"><span>${w.d}</span><b>${w.n}</b></button>`).join('')}
   </div>
 
-  ${sec('المواعيد الفاضية', `${AR(SLOTS.length - TAKEN.length)} متاح`)}
+  ${sec('المواعيد الفاضية', `${AR(slots.length - taken.length)} متاح`)}
   <div class="slots">
-    ${SLOTS.map(s => `<button class="slot ${TAKEN.includes(s) ? 'taken' : (S.slot === s ? 'on' : '')}" ${TAKEN.includes(s) ? 'disabled' : `data-act="slot" data-val="${s}"`}>${s}</button>`).join('')}
+    ${slots.map(sl => `<button class="slot ${taken.includes(sl) ? 'taken' : (S.slot === sl ? 'on' : '')}" ${taken.includes(sl) ? 'disabled' : `data-act="slot" data-val="${sl}"`}>${sl}</button>`).join('')}
   </div>
 
   <div class="card pad mt14" style="padding:12px">
@@ -788,6 +855,7 @@ ${sheet(`
 P['p-reschedule'] = (id) => {
   const a = S.appts.find(x => x.id === (id || 'a1')) || S.appts[0];
   const d = doc(a.doc);
+  const slots = slotsOf(d), taken = takenFor(d);
   return page(`
 ${hdr({ sub:`${a.short} · ${a.time}`, title:'تعديل الميعاد', icon:'chevR', back:true })}
 ${sheet(`<div class="flex center-a gap10">
@@ -800,9 +868,9 @@ ${sheet(`<div class="flex center-a gap10">
   <div class="week">
     ${WEEK.map(w => `<button class="day ${S.day === w.d + ' ' + w.n ? 'on' : ''}" data-act="day" data-val="${w.d} ${w.n}"><span>${w.d}</span><b>${w.n}</b></button>`).join('')}
   </div>
-  ${sec('المواعيد الفاضية', `${AR(SLOTS.length - TAKEN.length)} متاح`)}
+  ${sec('المواعيد الفاضية', `${AR(slots.length - taken.length)} متاح`)}
   <div class="slots">
-    ${SLOTS.map(s => `<button class="slot ${TAKEN.includes(s) ? 'taken' : (S.slot === s ? 'on' : '')}" ${TAKEN.includes(s) ? 'disabled' : `data-act="slot" data-val="${s}"`}>${s}</button>`).join('')}
+    ${slots.map(sl => `<button class="slot ${taken.includes(sl) ? 'taken' : (S.slot === sl ? 'on' : '')}" ${taken.includes(sl) ? 'disabled' : `data-act="slot" data-val="${sl}"`}>${sl}</button>`).join('')}
   </div>
   <div class="card pad mt14">
     <div class="flex center-a gap10">${ic('alert', 18)}<div class="f11 muted">التعديل مجاني قبل الميعاد بـ ٣ ساعات. بعد كده بيتم الاتفاق مع العيادة.</div></div>
@@ -1201,6 +1269,73 @@ ${hdr({ sub:'بنرد من ٩ ص لـ ٩ م', title:'المساعدة والدع
   <button class="btn mt10" data-act="helmsg">ابعت الرسالة</button>
 </div>`, 'p', 'p-account');
 };
+
+P['p-city'] = () => page(`
+${hdr({ sub:'الخطوة الأولى', title:'إنت فين؟', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="card pad" style="background:#F4FBF9;box-shadow:0 0 0 1.5px #CFE5DE">
+    <div class="flex center-a gap10">
+      <div class="icbox" style="background:#DEF5EE;color:#0C7A66">${ic('pin', 19)}</div>
+      <div class="grow"><div class="b7 f12.5">إنت في ${cityName(S.city)}</div><div class="sm">عرفناها من موقع الموبايل</div></div>
+      <button class="chip" data-act="geo">استخدم موقعي</button>
+    </div>
+  </div>
+  ${sec('اختار مدينتك', `${AR(CITIES.length)} مدن`)}
+  <div class="card">
+    ${CITIES.map(c => `<button class="row tap" data-act="city" data-val="${c.k}">
+      <div class="icbox">${ic('pin', 18)}</div>
+      <div class="grow"><div class="b7 f12.5">${c.t}</div><div class="sm">${AR(cityCount(c.k))} دكتور · ${AR(cityDef(c.k).areas.length)} مناطق</div></div>
+      ${S.city === c.k ? '<span class="badge ok">مختارة</span>' : ic('chevL', 16, 'muted')}
+    </button>`).join('')}
+  </div>
+  <div class="center tiny mt14">بنعرضلك الدكاترة الأقرب ليك الأول</div>
+  <div class="cta" style="margin-top:14px">
+    <button class="btn" data-go="p-home">كمّل بـ ${cityName(S.city)}</button>
+    <button class="btn soft sm mt6" data-act="skipcity">بعدين · خدني على الرئيسية</button>
+  </div>
+</div>`, 'p', 'p-home');
+
+P['p-home-city'] = (id) => P['p-home'](id);
+
+P['p-area'] = (id) => {
+  const area = id || S.area || 'الكل';
+  S.area = area;
+  const list = DOCTORS.filter(d => d.city === S.city && (area === 'الكل' || d.area === area));
+  return page(`
+${hdr({ sub:`${AR(list.length)} دكتور في ${area === 'الكل' ? cityName(S.city) : area + ' · ' + cityName(S.city)}`, title:'دكاترة ' + (area === 'الكل' ? cityName(S.city) : area), icon:'chevR', back:true, search:'دور في المنطقة دي' })}
+${sheet(`
+<div class="filters">
+  <button class="fchip on" data-go="p-cityswitch">${ic('pin', 12)} ${cityName(S.city)} ${ic('chevL', 11)}</button>
+  ${cityDef(S.city).areas.map(a2 => `<button class="fchip ${area === a2 ? 'on' : ''}" data-go="p-area/${a2}">${a2} ${AR(areaCount(S.city, a2))}</button>`).join('')}
+  <button class="fchip ${area === 'الكل' ? 'on' : ''}" data-go="p-area/الكل">كل ${cityName(S.city)} ${AR(cityCount(S.city))}</button>
+</div>`)}
+<div class="content" style="padding-top:2px">
+  <div class="card">${docRows(list)}</div>
+  <div class="center tiny mt14">الأسعار شاملة الكشف · رسوم خدمة ١٠ ج.م تُضاف عند الدفع</div>
+</div>`, 'p', 'p-home');
+};
+
+P['p-cityswitch'] = () => `
+${P['p-home']()}
+<div class="city-bd" data-act="closesheet"></div>
+<div class="city-sheet">
+  <div class="flex between center-a" style="margin-bottom:10px">
+    <div class="b8 f15">المدينة والمنطقة</div>
+    <button class="sheet-close" data-act="closesheet">✕</button>
+  </div>
+  <div class="tiny" style="margin-bottom:8px">بنعرضلك دكاترة ${S.area === 'الكل' ? cityName(S.city) : S.area + ' · ' + cityName(S.city)}</div>
+  <div class="city-scroll">
+    ${CITIES.map(c => `<button class="row tap" data-act="city" data-val="${c.k}">
+      <div class="icbox">${ic('pin', 18)}</div>
+      <div class="grow"><div class="b7 f12.5">${c.t}</div><div class="sm">${AR(cityCount(c.k))} دكتور</div></div>
+      ${S.city === c.k ? '<span class="badge ok">الحالية</span>' : ic('chevL', 16, 'muted')}
+    </button>`).join('')}
+    <div class="sec"><h2>مناطق ${cityName(S.city)}</h2></div>
+    <div class="flex gap6 wrapf">
+      ${cityDef(S.city).areas.map(a2 => `<button class="fchip ${S.area === a2 ? 'on' : ''}" data-go="p-area/${a2}">${a2} ${AR(areaCount(S.city, a2))}</button>`).join('')}
+    </div>
+  </div>
+</div>`;
 
 P['p-loading'] = () => page(`
 ${hdr({ sub:'بيانات بتتحمّل', title:'دكاترة الأسنان', icon:'chevR', back:true, search:'دور على دكتور أو تخصص' })}
@@ -1788,6 +1923,10 @@ const SCREENS = [
   { id:'p-points',       g:'p', t:'نقاطي',                   d:'النقاط، إزاي بتكسبها، وآخر الحركات' },
   { id:'p-privacy',      g:'p', t:'الخصوصية',                d:'مين يشوف ملفك وتنزيل نسخة من بياناتك' },
   { id:'p-help',         g:'p', t:'المساعدة والدعم',          d:'أسئلة شائعة وواتساب واتصال' },
+  { id:'p-city',         g:'c', t:'إنت فين؟',                d:'أول مرة بعد الدخول: المدينة المكتشفة، اختيار المدينة، أو بعدين' },
+  { id:'p-home-city',    g:'c', t:'الرئيسية بعد اختيار المدينة', d:'الهوم بشيب المدينة فوق وكروت المناطق بعرض' },
+  { id:'p-area',         g:'c', t:'دكاترة المنطقة',          d:'قايمة مفلترة على المدينة والمنطقة بفلاتر ظاهرة' },
+  { id:'p-cityswitch',   g:'c', t:'تبديل المدينة',           d:'شيت من تحت على الهوم بالمدن والمناطق والحالية متعلّمة' },
   { id:'p-loading',      g:'p', t:'حالة التحميل',             d:'سكلتون أثناء جلب قايمة الدكاترة' },
   { id:'p-empty',        g:'p', t:'مواعيدي فاضي',            d:'إمبتي ستيت لما مفيش مواعيد جاية' },
 
@@ -1877,6 +2016,11 @@ scr.addEventListener('click', e => {
   switch (act) {
     case 'noop': return;
     case 'filter': S.filter = val; return render(current, false);
+    case 'spec': { S.spec = val; return render(val === 'all' ? 'p-doctors' : 'p-doctors/' + val, false); }
+    case 'city': { S.city = val; S.area = 'الكل'; render(current, false); return toast('بقيت في ' + cityName(val)); }
+    case 'geo': return toast('عرفنا موقعك · ' + cityName(S.city));
+    case 'skipcity': render('p-home', false); return;
+    case 'closesheet': return render('p-home', false);
     case 'bfilter': S.filter = val; return render('d-bookings', false);
     case 'ptab': S.ptab = val; return render('p-appointments', false);
     case 'day': S.day = val; return render(current, false);
@@ -2117,8 +2261,9 @@ scr.addEventListener('change', e => {
 });
 
 function filterDocs(q) {
-  const s = (q || '').trim();
-  const arr = DOCTORS.filter(d => !s || d.name.includes(s) || d.spec.includes(s) || (s.includes('أسنان') && d.spec.includes('أسنان')) || (s.includes('تقويم') && d.spec.includes('تقويم')) || (s.includes('أطفال') && d.spec.includes('أطفال')) || (s.includes('تنظيف') && d.id === 'hala'));
+  const s2 = (q || '').trim();
+  const base = (current.indexOf('p-doctors') === 0 && S.spec && S.spec !== 'all') ? DOCTORS.filter(d => d.key === S.spec) : DOCTORS;
+  const arr = base.filter(d => !s2 || d.name.includes(s2) || d.spec.includes(s2) || specName(d.key).includes(s2));
   const a = $('#docList', scr), b = $('#searchResults', scr), c = $('#resCount', scr);
   if (a) a.innerHTML = docRows(arr);
   if (b) b.innerHTML = docRows(arr);
@@ -2127,7 +2272,7 @@ function filterDocs(q) {
 
 /* ---------- showcase list ---------- */
 function buildList() {
-  const groups = [['p', 'تطبيق المريض'], ['d', 'تطبيق الدكتور']];
+  const groups = [['p', 'تطبيق المريض'], ['d', 'تطبيق الدكتور'], ['c', 'اختيار المدينة والمنطقة']];
   let n = 0;
   $('#list').innerHTML = groups.map(([g, name]) => {
     const items = SCREENS.filter(s => s.g === g);
