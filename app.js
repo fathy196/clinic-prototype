@@ -1304,6 +1304,7 @@ function buildList() {
       </button>`; }).join('');
   }).join('');
   $('#count').textContent = AR(SCREENS.length) + ' شاشة';
+  const fn = document.getElementById('fabN'); if (fn) fn.textContent = AR(SCREENS.length);
 }
 
 $('#list').addEventListener('click', e => {
@@ -1311,7 +1312,16 @@ $('#list').addEventListener('click', e => {
   if (!b) return;
   hist = [];
   render(b.dataset.open, false);
+  closeSheet();
 });
+
+/* ---------- mobile screen sheet ---------- */
+function openSheet() { document.body.classList.add('sheet-open'); }
+function closeSheet() { document.body.classList.remove('sheet-open'); }
+$('#fab').addEventListener('click', openSheet);
+$('#sheetBd').addEventListener('click', closeSheet);
+$('#sheetClose').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 $('#btn-start').addEventListener('click', () => { hist = []; render('p-onboard', false); });
 
