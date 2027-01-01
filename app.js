@@ -1688,16 +1688,17 @@ ${sheet(`<div class="flex between" style="text-align:center">
 DP['d-notifications'] = () => page(`
 ${hdr({ sub:'٢ غير مقروء', title:'الإشعارات', icon:'chevR', back:true })}
 <div class="content" style="padding-top:14px">
+  <button class="btn ghost sm" style="margin-bottom:10px" data-act="dreadall">تحديد الكل كمقروء</button>
   <div class="card">
-    ${[['cal','حجز جديد','محمد سامي · النهارده ٤:٠٠ م', true],
-       ['x','المريض لغى الحجز','هدى عبد الله · ٦:٠٠ م', true],
-       ['cash','تم تحصيل دفعة','سارة الجندي · ٥٠٠ ج.م', false],
-       ['refresh','طلب تعديل ميعاد','نهى الشاذلي عايزة تغيّر لـ ٧:٠٠', false],
-       ['star','تقييم جديد','٥ نجوم من عمرو الحلواني', false]].map(([i, t, s, u]) => `<div class="row">
+    ${[['cal','حجز جديد','محمد سامي · النهارده ٤:٠٠ م', true, 'd-booking/b1'],
+       ['x','المريض لغى الحجز','هدى عبد الله · ٦:٠٠ م', true, 'd-bookings'],
+       ['cash','تم تحصيل دفعة','سارة الجندي · ٥٠٠ ج.م', false, 'd-payments'],
+       ['refresh','طلب تعديل ميعاد','نهى الشاذلي عايزة تغيّر لـ ٧:٠٠', false, 'd-schedule'],
+       ['star','تقييم جديد','٥ نجوم من عمرو الحلواني', false, 'd-stats']].map(([i, t, s2, u, go2]) => `<button class="row tap" data-go="${go2}">
       <div class="icbox">${ic(i, 18)}</div>
-      <div class="grow"><div class="b7 f12.5">${t}</div><div class="sm">${s}</div></div>
-      ${u ? '<span class="dot" style="align-self:flex-start;margin-top:6px"></span>' : ''}
-    </div>`).join('')}
+      <div class="grow"><div class="b7 f12.5">${t}</div><div class="sm">${s2}</div></div>
+      ${u ? '<span class="dot" style="align-self:flex-start;margin-top:6px"></span>' : ic('chevL', 15, 'muted')}
+    </button>`).join('')}
   </div>
 </div>`, 'd', 'd-today');
 
@@ -1966,6 +1967,7 @@ scr.addEventListener('click', e => {
       return toast('تم رفض التحويل · هيتبعت للمريض يرفع صورة تانية');
     }
     case 'proofview': return toast('بتفتح صورة التحويل');
+    case 'dreadall': return toast('تم تحديد كل الإشعارات كمقروءة');
     case 'arrive': {
       const b = S.bookings.find(x => x.id === val);
       if (b) { b.late = false; b.arrived = true; }
