@@ -149,6 +149,25 @@ const S = {
   ],
   payMethods: { instapay:true, vodafone:true, cash:true },
   depositOn: false,
+  fam: [
+    { id:'m1', name:'سلمى محمد', rel:'ابنتي', age:6 },
+    { id:'m2', name:'أم محمد',  rel:'والدتي', age:61 }
+  ],
+  bookFor: 'محمد سامي', famRel: 'ابني',
+  rate: 0, rateTags: [], faq: -1,
+  upType: 'أشعة', upFile: '', upData: '',
+  rx: [
+    { name:'أموكسيسيلين ٥٠٠', dose:'قرص كل ٨ ساعات · ٥ أيام' },
+    { name:'باراسيتامول', dose:'عند اللزوم · حد أقصى ٣ مرات' }
+  ],
+  tog: { apptNotif:true, remind:true, offers:false, shareFile:true, dNotif:true, dNew:true },
+  consultMin: 20, maxPer: 3, statSpan: 'أسبوع',
+  services: [
+    { t:'كشف', p:300 }, { t:'حشو ضرس', p:500 }, { t:'تنظيف جير', p:250 },
+    { t:'خلع', p:450 }, { t:'تبييض', p:1200 }
+  ],
+  subPlan: 'باقة العيادة', subPrice: 750,
+  rxDose: 'قرص كل ٨ ساعات', rxDur: '٥ أيام', draft: {},
   proof: '', proofData: '', lastBooking: 'a1', cd: 1800, released: [],
   pays: [
     { id:'pp1', name:'أحمد فتحي', time:'٦:٣٠ م', service:'حشو ضرس', amount:500, method:'إنستاباي', at:'١١:٤٠ ص', proof:'تحويل-احمد.jpg', status:'بانتظار' },
@@ -398,7 +417,7 @@ ${sheet(`
     <div class="grow">
       <div class="nm" style="font-size:16px">${d.name}</div>
       <div class="sm">${d.spec} · ${d.clinic}</div>
-      <div class="flex center-a gap6 mt6"><span class="chip">★ ${AR(d.rating)}</span><span class="tiny">${AR(d.reviews)} تقييم</span></div>
+      <button class="flex center-a gap6 mt6" data-go="p-reviews/${d.id}" style="background:none"><span class="chip">★ ${AR(d.rating)}</span><span class="tiny">${AR(d.reviews)} تقييم</span>${ic('chevL', 14, 'muted')}</button>
     </div>
   </div>
   <div class="hr"></div>
@@ -448,6 +467,11 @@ ${sheet(`<div class="flex center-a gap10">
   <div class="chip">★ ${AR(d.rating)}</div>
 </div>`)}
 <div class="content">
+  <button class="row tap" data-go="p-family" style="background:#fff;border-radius:16px;padding:11px;box-shadow:0 0 0 1px #E8F1EE;margin-bottom:10px">
+    <div class="icbox">${ic('users', 18)}</div>
+    <div class="grow"><div class="b7 f12.5">الحجز لـ ${S.bookFor}</div><div class="sm">تقدر تحجز لفرد من العائلة</div></div>
+    ${ic('chevL', 16, 'muted')}
+  </button>
   ${sec('ديسمبر', 'الأسبوع الجاي')}
   <div class="week">
     ${WEEK.map(w => `<button class="day ${S.day === w.d + ' ' + w.n ? 'on' : ''}" data-act="day" data-val="${w.d} ${w.n}"><span>${w.d}</span><b>${w.n}</b></button>`).join('')}
@@ -860,11 +884,11 @@ P['p-visits'] = () => page(`
 ${hdr({ sub:`${AR(VISITS.length)} زيارة`, title:'سجل الزيارات', icon:'chevR', back:true })}
 <div class="content" style="padding-top:16px">
   <div class="card">
-    ${VISITS.map(v => `<div class="row">
+    ${VISITS.map(v => `<button class="row tap" data-go="p-rate">
       <div class="icbox">${ic(v.icon, 18)}</div>
       <div class="grow"><div class="b7 f12.5">${v.t}</div><div class="sm">${v.d} · ${v.date}</div></div>
       <div class="price">${AR(v.p)}<small> ج.م</small></div>
-    </div>`).join('')}
+    </button>`).join('')}
   </div>
   <div class="center tiny mt14">الزيارات من يناير ٢٠٢٦ لحد النهارده</div>
 </div>`, 'p', 'p-file');
@@ -879,7 +903,7 @@ ${hdr({ sub:`${AR(FILES.length)} ملفات محفوظة`, title:'الملفات
       <div class="tiny" style="margin-top:3px">${f.date} · ${f.size}</div>
     </button>`).join('')}
   </div>
-  <button class="btn ghost mt14" data-act="upload">${ic('upload', 18)} ارفع ملف جديد</button>
+  <button class="btn ghost mt14" data-go="p-upload">${ic('upload', 18)} ارفع ملف جديد</button>
 </div>`, 'p', 'p-file');
 
 P['p-record'] = (id) => {
@@ -943,14 +967,16 @@ ${sheet(`
   ${sec('حسابي')}
   <div class="card">
     <button class="row tap" data-go="p-edit"><div class="icbox">${ic('user', 18)}</div><div class="grow"><div class="b7 f12.5">تعديل البيانات</div><div class="sm">الاسم، الموبايل، التاريخ الصحي</div></div>${ic('chevL', 16, 'muted')}</button>
-    <button class="row tap" data-act="soon"><div class="icbox">${ic('card', 18)}</div><div class="grow"><div class="b7 f12.5">طرق الدفع</div><div class="sm">إنستاباي · فودافون كاش</div></div>${ic('chevL', 16, 'muted')}</button>
-    <button class="row tap" data-act="soon"><div class="icbox">${ic('sparkle', 18)}</div><div class="grow"><div class="b7 f12.5">نقاطي</div><div class="sm">٤ من ٥ نقاط</div></div><span class="chip">+٥</span></button>
+    <button class="row tap" data-go="p-family"><div class="icbox">${ic('users', 18)}</div><div class="grow"><div class="b7 f12.5">أفراد العائلة</div><div class="sm">احجز لابنك أو والدتك من حسابك</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="p-pay-methods"><div class="icbox">${ic('card', 18)}</div><div class="grow"><div class="b7 f12.5">طرق الدفع</div><div class="sm">إنستاباي · فودافون كاش</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="p-points"><div class="icbox">${ic('sparkle', 18)}</div><div class="grow"><div class="b7 f12.5">نقاطي</div><div class="sm">٤ من ٥ نقاط</div></div><span class="chip">+٥</span></button>
+    <button class="row tap" data-go="p-settings"><div class="icbox">${ic('sun', 18)}</div><div class="grow"><div class="b7 f12.5">الإعدادات</div><div class="sm">الإشعارات والخصوصية</div></div>${ic('chevL', 16, 'muted')}</button>
     <button class="row tap" data-go="p-notifications"><div class="icbox">${ic('bell', 18)}</div><div class="grow"><div class="b7 f12.5">الإشعارات</div><div class="sm">تذكير المواعيد والعروض</div></div>${ic('chevL', 16, 'muted')}</button>
   </div>
   ${sec('مساعدة')}
   <div class="card">
-    <button class="row tap" data-act="soon"><div class="icbox">${ic('help', 18)}</div><div class="grow"><div class="b7 f12.5">المساعدة والدعم</div><div class="sm">كلّمنا على واتساب</div></div>${ic('chevL', 16, 'muted')}</button>
-    <button class="row tap" data-act="soon"><div class="icbox">${ic('shield', 18)}</div><div class="grow"><div class="b7 f12.5">الخصوصية</div><div class="sm">مين يقدر يشوف ملفك</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="p-help"><div class="icbox">${ic('help', 18)}</div><div class="grow"><div class="b7 f12.5">المساعدة والدعم</div><div class="sm">كلّمنا على واتساب</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="p-privacy"><div class="icbox">${ic('shield', 18)}</div><div class="grow"><div class="b7 f12.5">الخصوصية</div><div class="sm">مين يقدر يشوف ملفك</div></div>${ic('chevL', 16, 'muted')}</button>
     <button class="row tap" data-act="logout"><div class="icbox" style="background:#FBE6EC;color:#B3405E">${ic('logout', 18)}</div><div class="grow"><div class="b7 f12.5" style="color:#B3405E">تسجيل الخروج</div></div></button>
   </div>
   <div class="center tiny mt14">عيادة النيل · الإصدار ١.٠</div>
@@ -971,6 +997,210 @@ ${hdr({ sub:'تعديل البيانات', title:'بياناتي', icon:'chevR',
   </div>
   <div class="cta" style="margin-top:16px"><button class="btn" data-act="save">حفظ التعديلات</button></div>
 </div>`, 'p', 'p-account');
+
+P['p-reviews'] = (id) => {
+  const d = doc(id || S.doctor);
+  const bars = [[5, 78], [4, 15], [3, 5], [2, 1], [1, 1]];
+  const revs = [
+    ['منى ع.', '٢٨ ديسمبر', 5, 'شرح كل خطوة قبل ما تبدأ، والكشف كان هادي جدًا.'],
+    ['أحمد ف.', '١٩ ديسمبر', 5, 'المواعيد مظبوطة، دخلت في نفس الوقت.'],
+    ['سارة م.', '١٢ ديسمبر', 4, 'شغل نضيف، بس الاستقبال اتأخر شوية.']
+  ];
+  return page(`
+${hdr({ sub:`${AR(d.reviews)} تقييم · ${d.spec}`, title:'التقييمات', icon:'chevR', back:true })}
+<div class="content">
+  <div class="card pad">
+    <div class="flex center-a gap10">
+      <div class="center" style="width:80px;flex:none"><div class="b8" style="font-size:30px">${AR(d.rating)}</div><div class="tiny">من ٥</div></div>
+      <div class="grow">${bars.map(([st, n]) => `<div class="flex center-a gap8" style="margin-bottom:5px"><span class="tiny" style="width:10px">${AR(st)}</span><div class="prog" style="flex:1"><i style="width:${n}%"></i></div><span class="tiny" style="width:28px">${AR(n)}٪</span></div>`).join('')}</div>
+    </div>
+  </div>
+  ${sec('آخر التقييمات')}
+  <div class="card">${revs.map(([n, dt, st, t]) => `<div class="row" style="align-items:flex-start">
+    <div class="av" style="display:grid;place-items:center;background:#E6F4F0;color:#0F766E;font-weight:800;width:34px;height:34px;border-radius:50%">${n.slice(0, 1)}</div>
+    <div class="grow"><div class="b7 f12.5">${n} <span class="teal">${'★'.repeat(st)}</span></div><div class="sm" style="line-height:1.6">${t}</div><div class="tiny" style="margin-top:3px">${dt}</div></div>
+  </div>`).join('')}</div>
+  <button class="btn ghost mt14" data-go="p-rate">${ic('star', 18)} قيّم زيارتك الأخيرة</button>
+</div>`, 'p', 'p-doctors');
+};
+
+P['p-rate'] = () => {
+  const d = doc(S.doctor);
+  const tags = ['انتظار قصير', 'شرح واضح', 'شغل نضيف', 'استقبال محترم', 'سعر مناسب'];
+  const words = ['', 'سيء', 'مقبول', 'كويس', 'حلو', 'ممتاز'];
+  return page(`
+${hdr({ sub:'بعد زيارة ٢٨ ديسمبر', title:'قيّم تجربتك', icon:'chevR', back:true })}
+${sheet(`<div class="flex center-a gap10"><img class="av" src="${IMG[d.av] || ''}" alt=""><div class="grow"><div class="nm">${d.name}</div><div class="sm">${d.spec} · عيادة النيل</div></div></div>`)}
+<div class="content">
+  ${sec('التقييم', S.rate ? AR(S.rate) + ' من ٥' : 'اضغط النجوم')}
+  <div class="card pad center">
+    <div class="flex center-a gap8" style="justify-content:center">${[1, 2, 3, 4, 5].map(n => `<button data-act="rate" data-val="${n}" style="padding:3px;color:${S.rate >= n ? '#E0A93B' : '#D6E3DF'}">${ic('star', 34)}</button>`).join('')}</div>
+    <div class="tiny" style="margin-top:8px">${S.rate ? words[S.rate] : 'التقييم بيساعد غيرك يختار'}</div>
+  </div>
+  ${sec('إيه اللي عجبك', 'اختياري')}
+  <div class="flex gap6 wrapf">${tags.map(t => `<button class="fchip ${S.rateTags.includes(t) ? 'on' : ''}" data-act="ratetag" data-val="${t}">${t}</button>`).join('')}</div>
+  ${sec('تعليق', 'اختياري')}
+  <div class="card pad"><textarea class="inp" style="height:76px;border:0;padding:0;font-size:12.5px" placeholder="اكتب تجربتك للدكتور..."></textarea></div>
+  <div class="cta" style="margin-top:14px">
+    <button class="btn" data-act="ratesubmit">أرسل التقييم</button>
+    <div class="center tiny mt6">بيظهر باسمك الأول بس</div>
+  </div>
+</div>`, 'p', 'p-file');
+};
+
+P['p-upload'] = () => {
+  return page(`
+${hdr({ sub:'ملف طبي جديد', title:'ارفع ملف', icon:'chevR', back:true })}
+<div class="content" style="padding-top:14px">
+  ${sec('نوع الملف')}
+  <div class="flex gap6 wrapf">${['أشعة', 'روشتة', 'تحاليل', 'تقرير'].map(t => `<button class="fchip ${S.upType === t ? 'on' : ''}" data-act="uptype" data-val="${t}">${t}</button>`).join('')}</div>
+  ${sec('الملف', S.upFile ? 'تم الاختيار' : 'مطلوب')}
+  ${S.upData ? `<div class="proof-done"><img src="${S.upData}" alt=""><div class="grow"><div class="b7 f12">${S.upFile}</div><div class="tiny" style="color:#0C7A66">جاهز للرفع</div></div><button class="chip" data-act="upclear">غيّر</button></div>`
+    : `<label class="proof-box"><span class="pf-i">${ic('upload', 18)}</span><span class="grow" style="text-align:right"><span class="b7 f12.5" style="display:block">اختار صورة أو ملف</span><span class="tiny" style="display:block;margin-top:2px">أشعة، روشتة، أو نتيجة تحاليل</span></span><span class="chip">اختار</span><input type="file" id="upFile" accept="image/*" hidden></label>`}
+  ${sec('ملاحظة', 'اختياري')}
+  <div class="card pad"><input class="inp" id="upNote" value="${S.draft.upNote || ''}" style="border:0;padding:0" placeholder="مثال: أشعة بانوراما من عيادة النيل"></div>
+  <div class="cta" style="margin-top:14px">
+    <button class="btn" data-act="upsave">حفظ في ملفي</button>
+    <div class="center tiny mt6">بيتشيّك عليه من العيادة قبل ما يظهر للدكاترة</div>
+  </div>
+</div>`, 'p', 'p-file');
+};
+
+P['p-family'] = () => {
+  return page(`
+${hdr({ sub:`${AR(S.fam.length)} أفراد`, title:'أفراد العائلة', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="card">
+    ${S.fam.map(m => `<button class="row tap" data-act="famselect" data-val="${m.id}">
+      <div class="av" style="display:grid;place-items:center;background:#E6F4F0;color:#0F766E;font-weight:800">${m.name.slice(0, 1)}</div>
+      <div class="grow"><div class="b7 f12.5">${m.name}</div><div class="sm">${m.rel} · ${AR(m.age)} سنة</div></div>
+      ${S.bookFor === m.name ? '<span class="badge ok">مختار</span>' : ic('chevL', 16, 'muted')}
+    </button>`).join('')}
+  </div>
+  <button class="btn ghost mt14" data-go="p-family-add">${ic('plus', 18)} ضيف فرد جديد</button>
+  <div class="center tiny mt14">لما تحجز لفرد من العائلة، بياناته هي اللي بتروح للدكتور</div>
+</div>`, 'p', 'p-account');
+};
+
+P['p-family-add'] = () => {
+  return page(`
+${hdr({ sub:'فرد جديد', title:'ضيف فرد', icon:'chevR', back:true })}
+<div class="content" style="padding-top:14px">
+  <label class="field"><span>الاسم</span><input class="inp" id="fm-name" value="${S.draft['fm-name'] || ''}" placeholder="مثال: سلمى محمد"></label>
+  ${sec('صلة القرابة')}
+  <div class="flex gap6 wrapf">${['ابني', 'ابنتي', 'زوجتي', 'والدتي', 'والدي'].map(r => `<button class="fchip ${S.famRel === r ? 'on' : ''}" data-act="famrel" data-val="${r}">${r}</button>`).join('')}</div>
+  <label class="field" style="margin-top:12px"><span>السن</span><input class="inp" id="fm-age" value="${S.draft['fm-age'] || ''}" placeholder="٦" dir="ltr" style="text-align:right"></label>
+  <div class="card pad" style="background:#F4FBF9;box-shadow:none">
+    <div class="flex center-a gap8">${ic('shield', 17)}<span class="f11 muted">الفرد بيتربط بحسابك، وتقدر تحجزله وتشوف ملفه من حسابك.</span></div>
+  </div>
+  <div class="cta" style="margin-top:14px"><button class="btn" data-act="famadd">حفظ الفرد</button></div>
+</div>`, 'p', 'p-account');
+};
+
+P['p-settings'] = () => {
+  const rows = [
+    ['apptNotif', 'إشعارات المواعيد', 'تذكير قبل الميعاد وتأكيد الحجز'],
+    ['remind', 'تذكير قبل الزيارة بساعة', 'رسالة على الموبايل'],
+    ['offers', 'عروض ونصايح صحية', 'رسائل قليلة ومش كل يوم']
+  ];
+  return page(`
+${hdr({ sub:'حسابي', title:'الإعدادات', icon:'chevR', back:true })}
+<div class="content">
+  ${sec('الإشعارات')}
+  <div class="card">${rows.map(([k, t, d2]) => `<div class="row"><div class="grow"><div class="b7 f12.5">${t}</div><div class="sm">${d2}</div></div><button class="tg ${S.tog[k] ? 'on' : ''}" data-act="tog" data-val="${k}"></button></div>`).join('')}</div>
+  ${sec('التطبيق')}
+  <div class="card">
+    <div class="row"><div class="icbox">${ic('help', 18)}</div><div class="grow"><div class="b7 f12.5">اللغة</div><div class="sm">العربية</div></div><span class="chip">العربية</span></div>
+    <button class="row tap" data-go="p-privacy"><div class="icbox">${ic('shield', 18)}</div><div class="grow"><div class="b7 f12.5">الخصوصية</div><div class="sm">مين يقدر يشوف ملفك</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="p-help"><div class="icbox">${ic('help', 18)}</div><div class="grow"><div class="b7 f12.5">المساعدة والدعم</div><div class="sm">أسئلة شائعة وتواصل</div></div>${ic('chevL', 16, 'muted')}</button>
+  </div>
+  <button class="btn soft mt14" data-act="logout">${ic('logout', 18)} تسجيل الخروج</button>
+</div>`, 'p', 'p-account');
+};
+
+P['p-pay-methods'] = () => {
+  return page(`
+${hdr({ sub:'محفظتي', title:'طرق الدفع', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="card">
+    <div class="row"><div class="icbox">${ic('card', 18)}</div><div class="grow"><div class="b7 f12.5" style="direction:ltr;text-align:right">•••• ٤٢٤٢</div><div class="sm">فيزا · تنتهي ٠٩/٢٨</div></div><span class="badge ok">الافتراضية</span></div>
+    <div class="row"><div class="icbox">${ic('wallet', 18)}</div><div class="grow"><div class="b7 f12.5" style="direction:ltr;text-align:right">clinic.nile@instapay</div><div class="sm">إنستاباي</div></div>${ic('check', 16, 'teal')}</div>
+    <div class="row"><div class="icbox">${ic('phone', 18)}</div><div class="grow"><div class="b7 f12.5" style="direction:ltr;text-align:right">010 2745 5810</div><div class="sm">فودافون كاش</div></div>${ic('check', 16, 'teal')}</div>
+  </div>
+  <button class="btn ghost mt14" data-act="addcard">${ic('plus', 18)} ضيف بطاقة أو محفظة</button>
+  <div class="center tiny mt14">الدفع بيتم من التطبيق أو من المحفظة مباشرة</div>
+</div>`, 'p', 'p-account');
+};
+
+P['p-points'] = () => {
+  return page(`
+${hdr({ sub:'برنامج النقاط', title:'نقاطي', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="card pad center">
+    <div class="tiny">عندك</div>
+    <div class="b8" style="font-size:34px;color:#0F766E">${AR(4)}</div>
+    <div class="sm">من ${AR(5)} نقاط للزيارة المجانية</div>
+    <div class="prog" style="margin-top:10px"><i style="width:80%"></i></div>
+  </div>
+  ${sec('إزاي بتكسب نقاط', 'بسيطة')}
+  <div class="card">
+    <div class="row"><div class="icbox">${ic('calendarCheck', 18)}</div><div class="grow"><div class="b7 f12.5">زيارة مكتملة</div><div class="sm">نقطة عن كل زيارة</div></div><span class="chip">+١</span></div>
+    <div class="row"><div class="icbox">${ic('star', 18)}</div><div class="grow"><div class="b7 f12.5">تقييم بعد الزيارة</div><div class="sm">نصف نقطة</div></div><span class="chip">+٠٫٥</span></div>
+    <div class="row"><div class="icbox">${ic('users', 18)}</div><div class="grow"><div class="b7 f12.5">صاحب يدخل بكودك</div><div class="sm">نقطتين</div></div><span class="chip">+٢</span></div>
+  </div>
+  ${sec('آخر الحركات')}
+  <div class="card">
+    ${[['زيارة د. هالة منصور', '٢٨ ديسمبر', '+١'], ['تقييم زيارة', '٢٨ ديسمبر', '+٠٫٥'], ['زيارة د. مريم', '١٢ نوفمبر', '+١'], ['استخدمت ٥ نقاط', '٣ مارس', '−٥']].map(([t, d2, v]) => `<div class="row"><div class="grow"><div class="b7 f12.5">${t}</div><div class="sm">${d2}</div></div><span class="b7 f12" style="color:${v.startsWith('+') ? '#0C7A66' : '#B3405E'}">${v}</span></div>`).join('')}
+  </div>
+  <button class="btn soft mt14" data-act="pointsuse">استخدم النقاط</button>
+  <div class="center tiny mt6">محتاج نقطة واحدة كمان عشان زيارة مجانية</div>
+</div>`, 'p', 'p-account');
+};
+
+P['p-privacy'] = () => {
+  return page(`
+${hdr({ sub:'مين يشوف ملفك', title:'الخصوصية', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="card">
+    <div class="row"><div class="grow"><div class="b7 f12.5">الدكتور اللي بتحجز عنده</div><div class="sm">يشوف ملفك الطبي قبل الكشف</div></div><span class="badge ok">دائمًا</span></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">مشاركة الملفات مع دكتور تاني</div><div class="sm">لما تحجز استشارة جديدة</div></div><button class="tg ${S.tog.shareFile ? 'on' : ''}" data-act="tog" data-val="shareFile"></button></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">تذكيرات على الموبايل</div><div class="sm">رسائل المواعيد والنتايج</div></div><button class="tg ${S.tog.remind ? 'on' : ''}" data-act="tog" data-val="remind"></button></div>
+  </div>
+  ${sec('بياناتك')}
+  <div class="card">
+    <button class="row tap" data-act="dlcopy"><div class="icbox">${ic('download', 18)}</div><div class="grow"><div class="b7 f12.5">نزّل نسخة من بياناتك</div><div class="sm">ملف PDF بكل زياراتك وملفاتك</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-act="delacc"><div class="icbox" style="background:#FBE6EC;color:#B3405E">${ic('x', 18)}</div><div class="grow"><div class="b7 f12.5" style="color:#B3405E">حذف الحساب</div><div class="sm">بيتم بعد تأكيد على الموبايل</div></div></button>
+  </div>
+</div>`, 'p', 'p-account');
+};
+
+P['p-help'] = () => {
+  const faqs = [
+    ['ألغي الحجز إزاي؟', 'من مواعيدي → تفاصيل الحجز → إلغاء. الإلغاء مجاني قبل ٣ ساعات.'],
+    ['الدفع في العيادة بيتأكد امتى؟', 'الحجز بيتأكد فورًا، والدفع بيتم في الاستقبال.'],
+    ['حوّلت إنستاباي ومفيش تأكيد؟', 'ارفع صورة التحويل من شاشة الحجز، والتأكيد عادة أقل من ٣٠ دقيقة.'],
+    ['أقدر أحجز لابني؟', 'أيوه، من أفراد العائلة في حسابي.']
+  ];
+  return page(`
+${hdr({ sub:'بنرد من ٩ ص لـ ٩ م', title:'المساعدة والدعم', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="grid2">
+    <button class="btn ghost sm" data-act="wa">${ic('phone', 17)} واتساب</button>
+    <button class="btn ghost sm" data-act="call">${ic('phone', 17)} اتصل بينا</button>
+  </div>
+  ${sec('أسئلة شائعة')}
+  <div class="card">
+    ${faqs.map(([q, a], i) => `<button class="row tap" data-act="faq" data-val="${i}">
+      <div class="icbox">${ic('help', 18)}</div>
+      <div class="grow"><div class="b7 f12.5">${q}</div>${S.faq === i ? `<div class="sm" style="line-height:1.6;margin-top:4px">${a}</div>` : ''}</div>
+      ${S.faq === i ? ic('chevR', 15, 'muted') : ic('chevL', 15, 'muted')}
+    </button>`).join('')}
+  </div>
+  ${sec('ابعتلنا', 'بنرد في نفس اليوم')}
+  <div class="card pad"><textarea class="inp" id="helpMsg" style="height:76px;border:0;padding:0;font-size:12.5px" placeholder="اكتب مشكلتك أو سؤالك...">${S.draft.helpMsg || ''}</textarea></div>
+  <button class="btn mt10" data-act="helmsg">ابعت الرسالة</button>
+</div>`, 'p', 'p-account');
+};
 
 P['p-loading'] = () => page(`
 ${hdr({ sub:'بيانات بتتحمّل', title:'دكاترة الأسنان', icon:'chevR', back:true, search:'دور على دكتور أو تخصص' })}
@@ -1019,7 +1249,7 @@ DP['d-login'] = () => `
     <div class="inp-row" dir="ltr" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)"><span class="pre" style="color:rgba(255,255,255,.6)">+20</span><input value="010 2132 4576" style="color:#fff;text-align:left"></div>
   </label>
   <button class="btn" style="background:#fff;color:#0B3B36" data-go="d-today">دخول</button>
-  <button class="btn ghost" style="margin-top:9px;background:transparent;color:#fff;box-shadow:0 0 0 1.4px rgba(255,255,255,.28) inset" data-act="soon">${ic('lock', 17)} دخول بالبصمة</button>
+  <button class="btn ghost" style="margin-top:9px;background:transparent;color:#fff;box-shadow:0 0 0 1.4px rgba(255,255,255,.28) inset" data-act="bio">${ic('lock', 17)} دخول بالبصمة</button>
   <div class="center f12" style="color:rgba(255,255,255,.5);margin-top:14px">إنت داخل كـ د. هالة منصور · عيادة النيل</div>
 </div>`;
 
@@ -1132,7 +1362,7 @@ ${sheet(`
   ${sec('آخر الزيارات')}
   <div class="card">${VISITS.slice(0, 3).map(v => `<div class="row"><div class="icbox">${ic(v.icon, 18)}</div><div class="grow"><div class="b7 f12.5">${v.t}</div><div class="sm">${v.d} · ${v.date}</div></div></div>`).join('')}</div>
   ${sec('ملفات المريض')}
-  <div class="grid3">${FILES.slice(0, 3).map(f => `<button class="card pad center" style="padding:11px 5px" data-act="soon"><div class="icbox" style="margin:0 auto 7px">${ic(f.icon, 17)}</div><div class="b7 f11">${f.t}</div></button>`).join('')}</div>
+  <div class="grid3">${FILES.slice(0, 3).map(f => `<button class="card pad center" style="padding:11px 5px" data-go="d-file/${f.id}"><div class="icbox" style="margin:0 auto 7px">${ic(f.icon, 17)}</div><div class="b7 f11">${f.t}</div></button>`).join('')}</div>
   ${sec('ملاحظات الدكتور')}
   <div class="card pad"><textarea class="inp" style="height:66px;border:0;padding:0;font-size:12.5px" placeholder="اكتب ملاحظة تظهرلك في الزيارة الجاية">متابعة حشو الضرس العلوي بعد أسبوعين.</textarea></div>
   <div class="cta" style="margin-top:14px"><button class="btn" data-go="d-visit/${b.id}">${ic('stetho', 18)} ابدأ الكشف</button></div>
@@ -1153,9 +1383,8 @@ ${hdr({ sub:`${b.name} · ${b.time}`, title:'الكشف', icon:'chevR', back:tru
   <div class="flex gap6 wrapf">${procs.map((p, i) => `<button class="fchip ${i === 1 ? 'on' : ''}" data-act="proc" data-val="${p}">${p}</button>`).join('')}</div>
   ${sec('الوصفة')}
   <div class="card">
-    <div class="row"><div class="icbox">${ic('note', 18)}</div><div class="grow"><div class="b7 f12.5">أموكسيسيلين ٥٠٠</div><div class="sm">قرص كل ٨ ساعات · ٥ أيام</div></div><button class="chip" data-act="soon">تعديل</button></div>
-    <div class="row"><div class="icbox">${ic('note', 18)}</div><div class="grow"><div class="b7 f12.5">باراسيتامول</div><div class="sm">عند اللزوم · حد أقصى ٣ مرات</div></div><button class="chip" data-act="soon">تعديل</button></div>
-    <button class="row tap" data-act="soon"><div class="icbox" style="background:#E6F4F0">${ic('plus', 18)}</div><div class="grow"><div class="b7 f12.5" style="color:#0F766E">ضيف دواء</div></div></button>
+    ${S.rx.map(r => `<button class="row tap" data-go="d-rx"><div class="icbox">${ic('note', 18)}</div><div class="grow"><div class="b7 f12.5">${r.name}</div><div class="sm">${r.dose}</div></div><span class="chip">تعديل</span></button>`).join('')}
+    <button class="row tap" data-go="d-rx"><div class="icbox" style="background:#E6F4F0">${ic('plus', 18)}</div><div class="grow"><div class="b7 f12.5" style="color:#0F766E">ضيف دواء</div></div></button>
   </div>
   ${sec('الزيارة الجاية')}
   <div class="card pad flex between center-a"><span class="f12 b7">بعد أسبوعين · ١٤ يناير</span><span class="chip">تلقائي</span></div>
@@ -1186,8 +1415,10 @@ ${sheet(`<div class="week">
   </div>` : ''}
   ${sec('إعدادات سريعة', 'تعديل')}
   <div class="card">
-    <div class="row"><div class="grow"><div class="b7 f12.5">مدة الكشف</div><div class="sm">بين كل مريض والتاني</div></div><span class="chip">٢٠ دقيقة</span></div>
-    <div class="row"><div class="grow"><div class="b7 f12.5">أقصى حجز في الفترة</div><div class="sm">بعد كده الفترة بتقفل</div></div><span class="chip">٣ حجوزات</span></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">مدة الكشف</div><div class="sm">بين كل مريض والتاني</div></div>
+      <div class="flex center-a gap6"><button class="step" data-act="consult" data-val="-5">−</button><span class="chip">${AR(S.consultMin)} دقيقة</span><button class="step" data-act="consult" data-val="5">+</button></div></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">أقصى حجز في الفترة</div><div class="sm">بعد كده الفترة بتقفل</div></div>
+      <div class="flex center-a gap6"><button class="step" data-act="maxper" data-val="-1">−</button><span class="chip">${AR(S.maxPer)} حجوزات</span><button class="step" data-act="maxper" data-val="1">+</button></div></div>
   </div>
   <div class="cta" style="margin-top:16px"><button class="btn" data-act="save">حفظ الجدول</button></div>
 </div>`, 'd', 'd-schedule');
@@ -1198,7 +1429,7 @@ ${sheet(`
   <div class="flex center-a gap10">
     <div class="icbox lg">${ic('pin', 20)}</div>
     <div class="grow"><div class="b7 f12.5">٢٧ شارع الجمهورية، المنصورة</div><div class="sm">الدور الثالث · أمام مسجد النور</div></div>
-    <button class="chip" data-act="soon">الخريطة</button>
+    <button class="chip" data-act="map">الخريطة</button>
   </div>`)}
 <div class="content">
   ${sec('البيانات', 'تعديل')}
@@ -1235,7 +1466,7 @@ DP['d-bookings'] = () => {
   const filters = ['الكل', 'مكتمل', 'مستني', 'ملغي'];
   const list = S.filter === 'الكل' ? S.bookings : S.bookings.filter(b => b.status === S.filter);
   return page(`
-${hdr({ sub:`${AR(S.bookings.length)} حجوزات النهارده`, title:'الحجوزات', icon:'filter', iconAct:'noop' })}
+${hdr({ sub:`${AR(S.bookings.length)} حجوزات النهارده`, title:'الحجوزات', icon:'filter', iconAct:'breset' })}
 ${sheet(`<div class="filters">
   ${filters.map(f => `<button class="fchip ${S.filter === f ? 'on' : ''}" data-act="bfilter" data-val="${f}">${f} ${AR(f === 'الكل' ? S.bookings.length : cnt(f))}</button>`).join('')}
 </div>`)}
@@ -1298,8 +1529,8 @@ ${hdr({ sub:'تحويلات مستنية تأكيدك', title:'المدفوعا�
 DP['d-new'] = () => page(`
 ${hdr({ sub:'حجز جديد', title:'ضيف حجز', icon:'chevR', back:true })}
 <div class="content" style="padding-top:14px">
-  <label class="field"><span>اسم المريض</span><input class="inp" id="nb-name" placeholder="مثال: محمد سامي"></label>
-  <label class="field"><span>الموبايل</span><input class="inp" id="nb-phone" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right"></label>
+  <label class="field"><span>اسم المريض</span><input class="inp" id="nb-name" value="${S.draft['nb-name'] || ''}" placeholder="مثال: محمد سامي"></label>
+  <label class="field"><span>الموبايل</span><input class="inp" id="nb-phone" value="${S.draft['nb-phone'] || ''}" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right"></label>
   ${sec('الخدمة')}
   <div class="flex gap6 wrapf">${[['كشف',300],['حشو ضرس',500],['تنظيف جير',250],['خلع',450]].map(([t, p], i) => `<button class="fchip ${i === 0 ? 'on' : ''}" data-act="nbservice" data-val="${t}|${p}">${t} · ${AR(p)}</button>`).join('')}</div>
   ${sec('الميعاد')}
@@ -1311,7 +1542,7 @@ ${hdr({ sub:'حجز جديد', title:'ضيف حجز', icon:'chevR', back:true })
 DP['d-stats'] = () => {
   const days = [['السبت',62],['الأحد',38],['الاثنين',100],['الثلاثاء',88],['الأربعاء',44],['الخميس',70]];
   return page(`
-${hdr({ sub:'ديسمبر ٢٠٢٦', title:'الإحصائيات', icon:'chart', iconAct:'noop',
+${hdr({ sub:'ديسمبر ٢٠٢٦', title:'الإحصائيات', icon:'chart', iconAct:'statspan',
   stats: stat('٨٧٪', 'نسبة الحضور · ٢٠٩ من ٢٤٠') + stat(money(6200), 'إيراد الشهر', true) })}
 ${sheet(`<div class="flex between" style="text-align:center">
   <div style="flex:1"><div class="b8 f14">${money(revenue())}</div><div class="tiny">إيراد النهارده</div></div>
@@ -1319,7 +1550,7 @@ ${sheet(`<div class="flex between" style="text-align:center">
   <div style="flex:1"><div class="b8 f14">${AR(cnt('مكتمل'))}</div><div class="tiny">زيارات مكتملة</div></div>
 </div>`)}
 <div class="content">
-  ${sec('آخر ٧ أيام', 'إيراد')}
+  ${sec(S.statSpan === 'أسبوع' ? 'آخر ٧ أيام' : 'آخر ٣٠ يوم', S.statSpan)}
   <div class="card pad">
     <div class="bars">${days.map(([d, h], i) => `<div class="bar"><i class="${i === 2 || i === 3 ? 'on' : ''}" style="height:${h}%"></i><span>${d}</span></div>`).join('')}</div>
   </div>
@@ -1364,6 +1595,96 @@ ${sheet(`
   <div class="cta" style="margin-top:16px"><button class="btn" data-act="save">حفظ الإعداد</button></div>
 </div>`, 'd', 'd-settings');
 
+DP['d-file'] = (id) => {
+  const f = FILES.find(x => x.id === (id || 'f1')) || FILES[0];
+  return page(`
+${hdr({ sub:`${f.date} · ${f.size}`, title:f.t, icon:'chevR', back:true })}
+<div class="content" style="padding-top:14px">
+  <div class="card pad center" style="padding:26px 14px">
+    <div class="icbox lg" style="margin:0 auto 10px;background:#E6F4F0;color:#0F766E">${ic(f.icon, 26)}</div>
+    <div class="b7 f13">${f.t}</div>
+    <div class="tiny" style="margin-top:4px">${f.size} · ${f.date}</div>
+  </div>
+  <div class="card mt10">
+    <div class="row"><div class="grow"><div class="sm">النوع</div><div class="b7 f12.5">${f.icon === 'camera' ? 'أشعة' : f.icon === 'note' ? 'روشتة' : 'تحليل'}</div></div></div>
+    <div class="row"><div class="grow"><div class="sm">الدكتور</div><div class="b7 f12.5">${f.doc}</div></div></div>
+    <div class="row"><div class="grow"><div class="sm">الحجم</div><div class="b7 f12.5">${f.size}</div></div></div>
+  </div>
+  <div class="btn-row mt14">
+    <button class="btn ghost sm" data-act="download">${ic('download', 16)} نزّل</button>
+    <button class="btn ghost sm" data-act="share">${ic('upload', 16)} ابعته للمريض</button>
+  </div>
+</div>`, 'd', 'd-today');
+};
+
+DP['d-rx'] = () => {
+  return page(`
+${hdr({ sub:'الوصفة', title:'ضيف دواء', icon:'chevR', back:true })}
+<div class="content" style="padding-top:14px">
+  <label class="field"><span>اسم الدواء</span><input class="inp" id="rx-name" value="${S.draft['rx-name'] || ''}" placeholder="مثال: أموكسيسيلين ٥٠٠"></label>
+  ${sec('الجرعة')}
+  <div class="flex gap6 wrapf">${['قرص كل ٨ ساعات', 'قرص كل ١٢ ساعة', 'عند اللزوم', 'مرهم مرتين'].map(t => `<button class="fchip ${S.rxDose === t ? 'on' : ''}" data-act="rxdose" data-val="${t}">${t}</button>`).join('')}</div>
+  ${sec('المدة')}
+  <div class="flex gap6 wrapf">${['٣ أيام', '٥ أيام', 'أسبوع', 'أسبوعين'].map(t => `<button class="fchip ${S.rxDur === t ? 'on' : ''}" data-act="rxdur" data-val="${t}">${t}</button>`).join('')}</div>
+  <div class="card pad mt14" style="background:#F4FBF9;box-shadow:none">
+    <div class="flex center-a gap8">${ic('alert', 17)}<span class="f11 muted">اتأكد من الحساسية قبل الحفظ · المريض عنده حساسية بنسلين</span></div>
+  </div>
+  <div class="cta" style="margin-top:16px"><button class="btn" data-act="rxadd">ضيف للوصفة</button></div>
+</div>`, 'd', 'd-today');
+};
+
+DP['d-services'] = () => {
+  return page(`
+${hdr({ sub:'الأسعار', title:'الخدمات والأسعار', icon:'chevR', back:true })}
+<div class="content" style="padding-top:16px">
+  <div class="card">
+    ${S.services.map((sv, i) => `<div class="row">
+      <div class="icbox">${ic('tooth', 18)}</div>
+      <div class="grow"><div class="b7 f12.5">${sv.t}</div><div class="sm">${money(sv.p)}</div></div>
+      <div class="flex center-a gap6">
+        <button class="step" data-act="svc" data-val="${i}|-50">−</button>
+        <button class="step" data-act="svc" data-val="${i}|50">+</button>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="center tiny mt14">الأسعار دي اللي المريض بيشوفها قبل الحجز</div>
+  <div class="cta" style="margin-top:16px"><button class="btn" data-act="save">حفظ الأسعار</button></div>
+</div>`, 'd', 'd-clinic');
+};
+
+DP['d-security'] = () => {
+  return page(`
+${hdr({ sub:'الحساب', title:'الأمان', icon:'chevR', back:true })}
+<div class="content" style="padding-top:14px">
+  <label class="field"><span>كلمة السر الحالية</span><input class="inp" type="password" value="00000000"></label>
+  <label class="field"><span>كلمة السر الجديدة</span><input class="inp" type="password" placeholder="٨ حروف على الأقل"></label>
+  <label class="field"><span>تأكيد كلمة السر</span><input class="inp" type="password"></label>
+  ${sec('الدخول')}
+  <div class="card">
+    <div class="row"><div class="grow"><div class="b7 f12.5">الدخول بالبصمة</div><div class="sm">على الموبايل</div></div><button class="tg ${S.tog.dBio !== false ? 'on' : ''}" data-act="tog" data-val="dBio"></button></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">تنبيه دخول من جهاز جديد</div><div class="sm">رسالة على الموبايل</div></div><button class="tg ${S.tog.dNew ? 'on' : ''}" data-act="tog" data-val="dNew"></button></div>
+  </div>
+  <div class="cta" style="margin-top:16px"><button class="btn" data-act="save">حفظ</button></div>
+</div>`, 'd', 'd-settings');
+};
+
+DP['d-subscription'] = () => {
+  return page(`
+${hdr({ sub:'الاشتراك', title:S.subPlan, icon:'chevR', back:true })}
+${sheet(`<div class="flex between" style="text-align:center">
+  <div style="flex:1"><div class="b8 f14">${money(S.subPrice)}</div><div class="tiny">شهريًا</div></div>
+  <div style="flex:1;border-right:1px solid #EFF5F3;border-left:1px solid #EFF5F3"><div class="b8 f14">${AR(250)}</div><div class="tiny">حجز في الباقة</div></div>
+  <div style="flex:1"><div class="b8 f14">${AR(31)}</div><div class="tiny">يناير</div></div>
+</div>`)}
+<div class="content">
+  ${sec('الباقة الحالية', 'فعّالة')}
+  <div class="card">${[['حجوزات غير محدودة', 'مفيش حد أقصى'], ['تأكيد التحويلات', 'مفيش عمولة على الكشف'], ['ملف المريض والوصفات', 'محفوظ ومشترك مع العيادة'], ['تقارير شهرية', 'إيراد وحضور']].map(([t, d2]) => `<div class="row"><div class="icbox">${ic('check', 18)}</div><div class="grow"><div class="b7 f12.5">${t}</div><div class="sm">${d2}</div></div></div>`).join('')}</div>
+  ${sec('الفواتير')}
+  <div class="card">${[['يناير ٢٠٢٧', money(S.subPrice), 'مدفوعة'], ['ديسمبر ٢٠٢٦', money(S.subPrice), 'مدفوعة']].map(([m, pr, st]) => `<div class="row"><div class="icbox">${ic('doc', 18)}</div><div class="grow"><div class="b7 f12.5">${m}</div><div class="sm">${pr}</div></div><span class="badge ok">${st}</span></div>`).join('')}</div>
+  <button class="btn mt14" data-act="renew">جدّد الاشتراك</button>
+</div>`, 'd', 'd-settings');
+};
+
 DP['d-notifications'] = () => page(`
 ${hdr({ sub:'٢ غير مقروء', title:'الإشعارات', icon:'chevR', back:true })}
 <div class="content" style="padding-top:14px">
@@ -1394,15 +1715,17 @@ ${sheet(`
     <button class="row tap" data-go="d-clinic"><div class="icbox">${ic('pin', 18)}</div><div class="grow"><div class="b7 f12.5">بيانات العيادة</div><div class="sm">العنوان، الأسعار، طرق الدفع</div></div>${ic('chevL', 16, 'muted')}</button>
     <button class="row tap" data-go="d-schedule"><div class="icbox">${ic('cal', 18)}</div><div class="grow"><div class="b7 f12.5">الجدول والفترات</div><div class="sm">مدة الكشف وأقصى حجز</div></div>${ic('chevL', 16, 'muted')}</button>
     <button class="row tap" data-go="d-stats"><div class="icbox">${ic('chart', 18)}</div><div class="grow"><div class="b7 f12.5">الإحصائيات</div><div class="sm">الإيراد والحضور</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="d-services"><div class="icbox">${ic('cash', 18)}</div><div class="grow"><div class="b7 f12.5">الخدمات والأسعار</div><div class="sm">كل خدمة وسعرها للمريض</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="d-subscription"><div class="icbox">${ic('wallet', 18)}</div><div class="grow"><div class="b7 f12.5">الاشتراك</div><div class="sm">${S.subPlan} · ${money(S.subPrice)} شهريًا</div></div>${ic('chevL', 16, 'muted')}</button>
   </div>
   ${sec('الإشعارات')}
   <div class="card">
-    <div class="row"><div class="grow"><div class="b7 f12.5">تذكير المريض قبل الميعاد</div><div class="sm">رسالة قبل ٣ ساعات</div></div><button class="tg on" data-act="soon"></button></div>
-    <div class="row"><div class="grow"><div class="b7 f12.5">إشعار حجز جديد</div><div class="sm">لحظة الحجز</div></div><button class="tg on" data-act="soon"></button></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">تذكير المريض قبل الميعاد</div><div class="sm">رسالة قبل ٣ ساعات</div></div><button class="tg ${S.tog.dNotif ? 'on' : ''}" data-act="tog" data-val="dNotif"></button></div>
+    <div class="row"><div class="grow"><div class="b7 f12.5">إشعار حجز جديد</div><div class="sm">لحظة الحجز</div></div><button class="tg ${S.tog.dNew ? 'on' : ''}" data-act="tog" data-val="dNew"></button></div>
   </div>
   ${sec('الحساب')}
   <div class="card">
-    <button class="row tap" data-act="soon"><div class="icbox">${ic('shield', 18)}</div><div class="grow"><div class="b7 f12.5">الأمان</div><div class="sm">كلمة السر والدخول</div></div>${ic('chevL', 16, 'muted')}</button>
+    <button class="row tap" data-go="d-security"><div class="icbox">${ic('shield', 18)}</div><div class="grow"><div class="b7 f12.5">الأمان</div><div class="sm">كلمة السر والدخول</div></div>${ic('chevL', 16, 'muted')}</button>
     <button class="row tap" data-act="logout"><div class="icbox" style="background:#FBE6EC;color:#B3405E">${ic('logout', 18)}</div><div class="grow"><div class="b7 f12.5" style="color:#B3405E">تسجيل الخروج</div></div></button>
   </div>
   <div class="center tiny mt14">لوحة الدكتور · الإصدار ١.٠</div>
@@ -1422,7 +1745,7 @@ ${sheet(`<div class="flex between" style="text-align:center">
     <div class="b8 f16">مفيش حجوزات النهارده</div>
     <div class="sm" style="margin:8px 24px 18px;line-height:1.7">فتراتك فاضية. تقدر تفتح فترة إضافية أو تشارك لينك العيادة مع مرضاك.</div>
     <button class="btn" style="width:auto;padding:0 24px;margin:0 auto" data-go="d-schedule">افتح فترة إضافية</button>
-    <button class="btn ghost sm mt6" style="width:auto;padding:0 20px;margin:8px auto 0" data-act="soon">شارك لينك العيادة</button>
+    <button class="btn ghost sm mt6" style="width:auto;padding:0 20px;margin:8px auto 0" data-act="sharelink">شارك لينك العيادة</button>
   </div>
 </div>`, 'd', 'd-today');
 
@@ -1437,40 +1760,55 @@ const SCREENS = [
   { id:'p-doctors',      g:'p', t:'قايمة الدكاترة',           d:'فلترة: الأقرب، الأعلى تقييم، الأرخص، المتاح النهارده' },
   { id:'p-search',       g:'p', t:'البحث',                   d:'بحث حي بالاسم أو التخصص + حالة مفيش نتايج' },
   { id:'p-doctor',       g:'p', t:'ملف الدكتور',             d:'نبذة، تقييم، مواعيد متاحة، العيادة على الخريطة، والسعر' },
-  { id:'p-booking',      g:'p', t:'حجز ميعاد',               d:'اختيار اليوم والوقت وملاحظات للدكتور' },
-  { id:'p-payment',      g:'p', t:'الدفع والتأكيد',           d:'طرق الدفع، النقاط، والإجمالي قبل الدفع' },
+  { id:'p-reviews',      g:'p', t:'تقييمات الدكتور',          d:'متوسط التقييم وتوزيع النجوم وآخر التقييمات' },
+  { id:'p-booking',      g:'p', t:'حجز ميعاد',               d:'الحجز لمين، اليوم والوقت، وملاحظات للدكتور' },
+  { id:'p-payment',      g:'p', t:'الدفع والتأكيد',           d:'بطاقة، إنستاباي، فودافون كاش، أو دفع في العيادة' },
   { id:'p-transfer',     g:'p', t:'تعليمات الدفع',           d:'المبلغ، رقم التحويل، نسخ، عدّاد ٣٠ دقيقة، ورفع صورة الإيصال' },
-  { id:'p-confirmed',    g:'p', t:'تم الحجز',                d:'تأكيد الحجز بعد الدفع بالبطاقة + رقم الحجز' },
   { id:'p-pending',      g:'p', t:'بانتظار تأكيد الدفع',      d:'الميعاد محجوز مؤقتًا لحد ما نتحقق من التحويل' },
   { id:'p-expired',      g:'p', t:'انتهت مدة الدفع',          d:'الحجز اتلغى تلقائيًا والميعاد رجع متاح' },
+  { id:'p-confirmed',    g:'p', t:'تم الحجز',                d:'تأكيد الحجز بعد الدفع + رقم الحجز + إضافة للتقويم' },
   { id:'p-appointments', g:'p', t:'مواعيدي',                 d:'تاب الجاية واللي فاتت — ومن هنا تفتح التفاصيل' },
   { id:'p-appt',         g:'p', t:'تفاصيل الحجز',            d:'كل تفاصيل الميعاد والدفع + تعديل أو إلغاء' },
   { id:'p-reschedule',   g:'p', t:'تعديل الميعاد',           d:'تغيير اليوم والوقت لنفس الدكتور' },
   { id:'p-cancel',       g:'p', t:'تأكيد الإلغاء',            d:'سبب الإلغاء وسياسة الإلغاء قبل ٣ ساعات' },
+  { id:'p-rate',         g:'p', t:'تقييم الزيارة',           d:'نجوم ووسوم وتعليق بعد الزيارة' },
+  { id:'p-visits',       g:'p', t:'سجل الزيارات',            d:'كل الزيارات القديمة بالدكتور والسعر — والتقييم منها' },
   { id:'p-file',         g:'p', t:'ملفي',                    d:'البيانات الصحية، آخر الزيارات، والملفات' },
-  { id:'p-visits',       g:'p', t:'سجل الزيارات',            d:'كل الزيارات القديمة بالدكتور والسعر' },
   { id:'p-records',      g:'p', t:'الملفات الطبية',           d:'أشعة وروشتات محفوظة + رفع ملف جديد' },
   { id:'p-record',       g:'p', t:'عرض ملف',                 d:'معاينة الأشعة أو الروشتة وتحميلها' },
+  { id:'p-upload',       g:'p', t:'رفع ملف',                 d:'نوع الملف، اختيار الصورة، وملاحظة' },
+  { id:'p-family',       g:'p', t:'أفراد العائلة',           d:'أفراد مرتبطين بحسابك وتقدر تحجز لهم' },
+  { id:'p-family-add',   g:'p', t:'إضافة فرد',               d:'اسم، صلة قرابة، وسن' },
   { id:'p-notifications',g:'p', t:'الإشعارات',               d:'تذكيرات المواعيد والروشتات والنقاط' },
-  { id:'p-account',      g:'p', t:'حسابي',                   d:'بيانات الحساب، الدفع، النقاط، والخروج' },
+  { id:'p-account',      g:'p', t:'حسابي',                   d:'العائلة، الدفع، النقاط، الإعدادات، والمساعدة' },
   { id:'p-edit',         g:'p', t:'تعديل البيانات',           d:'فورم البيانات الشخصية والصحية' },
+  { id:'p-settings',     g:'p', t:'الإعدادات',               d:'إشعارات التطبيق واللغة والخصوصية' },
+  { id:'p-pay-methods',  g:'p', t:'طرق الدفع',               d:'البطاقة والمحافظ المحفوظة' },
+  { id:'p-points',       g:'p', t:'نقاطي',                   d:'النقاط، إزاي بتكسبها، وآخر الحركات' },
+  { id:'p-privacy',      g:'p', t:'الخصوصية',                d:'مين يشوف ملفك وتنزيل نسخة من بياناتك' },
+  { id:'p-help',         g:'p', t:'المساعدة والدعم',          d:'أسئلة شائعة وواتساب واتصال' },
   { id:'p-loading',      g:'p', t:'حالة التحميل',             d:'سكلتون أثناء جلب قايمة الدكاترة' },
   { id:'p-empty',        g:'p', t:'مواعيدي فاضي',            d:'إمبتي ستيت لما مفيش مواعيد جاية' },
 
-  { id:'d-login',        g:'d', t:'دخول الدكتور',             d:'شاشة دخول لوحة الدكتور' },
-  { id:'d-today',        g:'d', t:'النهارده',                 d:'حجوزات النهارده وإيراده + ملخص سريع' },
+  { id:'d-login',        g:'d', t:'دخول الدكتور',             d:'شاشة دخول لوحة الدكتور بالرقم أو البصمة' },
+  { id:'d-today',        g:'d', t:'النهارده',                 d:'حجوزات النهارده، المدفوعات المعلقة، والمتأخرين' },
   { id:'d-booking',      g:'d', t:'تفاصيل حجز',              d:'بيانات المريض والخدمة والسعر وأزرار التحكم' },
   { id:'d-patient',      g:'d', t:'ملف المريض',              d:'اللي الدكتور بيشوفه: حساسية، زيارات، وملفات' },
+  { id:'d-file',         g:'d', t:'عرض ملف',                 d:'معاينة أشعة أو روشتة المريض' },
   { id:'d-visit',        g:'d', t:'الكشف والوصفة',            d:'الشكوى، الإجراء، الوصفة، وحفظ الزيارة' },
-  { id:'d-schedule',     g:'d', t:'الجدول',                   d:'فترات اليوم مفتوح/مقفول + إعدادات الكشف' },
-  { id:'d-clinic',       g:'d', t:'بيانات العيادة',           d:'العنوان، السعر، طرق الدفع، وسياسة الإلغاء' },
-  { id:'d-bookings',     g:'d', t:'الحجوزات',                 d:'فلترة الكل/مكتمل/مستني/ملغي' },
-  { id:'d-payments',     g:'d', t:'المدفوعات المعلقة',        d:'تحويلات مستنية تأكيد الدكتور — تأكيد أو رفض + مواعيد اتحررت' },
+  { id:'d-rx',           g:'d', t:'إضافة دواء',              d:'اسم الدواء والجرعة والمدة' },
+  { id:'d-schedule',     g:'d', t:'الجدول',                   d:'فترات اليوم مفتوح/مقفول + مدة الكشف وأقصى حجز' },
+  { id:'d-services',     g:'d', t:'الخدمات والأسعار',        d:'كل خدمة وسعرها اللي المريض بيشوفه' },
+  { id:'d-clinic',       g:'d', t:'بيانات العيادة',           d:'العنوان، السعر، طرق الدفع، العربون، وسياسة الإلغاء' },
   { id:'d-deposit',      g:'d', t:'العربون (اختياري)',        d:'إعداد العيادة: عربون ٥٠ ج.م أونلاين والباقي في العيادة' },
-  { id:'d-new',          g:'d', t:'حجز يدوي',                 d:'إضافة مريض من الاستقبال' },
+  { id:'d-bookings',     g:'d', t:'الحجوزات',                 d:'فلترة الكل/مكتمل/مستني/ملغي' },
+  { id:'d-new',          g:'d', t:'حجز يدوي',                d:'إضافة مريض من الاستقبال' },
+  { id:'d-payments',     g:'d', t:'المدفوعات المعلقة',        d:'تحويلات مستنية تأكيد الدكتور — تأكيد أو رفض + مواعيد اتحررت' },
   { id:'d-stats',        g:'d', t:'الإحصائيات',               d:'الإيراد والحضور وتوزيع الخدمات' },
   { id:'d-notifications',g:'d', t:'إشعارات الدكتور',          d:'حجز جديد، إلغاء، تقييم، وتحصيل' },
-  { id:'d-settings',     g:'d', t:'إعدادات الدكتور',          d:'العيادة، الجدول، الإشعارات، والخروج' },
+  { id:'d-settings',     g:'d', t:'إعدادات الدكتور',          d:'العيادة، الجدول، الخدمات، الاشتراك، والإشعارات' },
+  { id:'d-security',     g:'d', t:'الأمان',                   d:'كلمة السر والدخول بالبصمة' },
+  { id:'d-subscription', g:'d', t:'الاشتراك',                 d:'الباقة الشهرية والمزايا والفواتير' },
   { id:'d-empty',        g:'d', t:'مفيش حجوزات',              d:'إمبتي ستيت لليوم الفاضي' }
 ];
 
@@ -1571,8 +1909,8 @@ scr.addEventListener('click', e => {
     case 'nbservice': { const [t, p] = val.split('|'); S.newBooking.service = t; S.newBooking.price = +p; return render(current, false); }
     case 'nbslot': S.newBooking.slot = val; return render(current, false);
     case 'addbooking': {
-      const nm = ($('#nb-name') || {}).value || 'مريض جديد';
-      const ph = ($('#nb-phone') || {}).value || '—';
+      const nm = S.draft['nb-name'] || ($('#nb-name') || {}).value || 'مريض جديد';
+      const ph = S.draft['nb-phone'] || ($('#nb-phone') || {}).value || '—';
       S.bookings.push({ id: 'b' + (S.bookings.length + 1), name: nm, time: S.newBooking.slot, service: S.newBooking.service, price: S.newBooking.price, status: 'مستني', phone: ph, note: '' });
       toast('تمت إضافة الحجز لـ ' + nm);
       return go('d-bookings');
@@ -1658,6 +1996,73 @@ scr.addEventListener('click', e => {
       return toast('العيادة عرفت إنك في الطريق');
     }
     case 'deposit': S.depositOn = !S.depositOn; render(current, false); return;
+    case 'rate': S.rate = +val; return render(current, false);
+    case 'ratetag': {
+      const i = S.rateTags.indexOf(val);
+      if (i >= 0) S.rateTags.splice(i, 1); else S.rateTags.push(val);
+      return render(current, false);
+    }
+    case 'ratesubmit': {
+      if (!S.rate) { toast('اختار عدد النجوم الأول'); return; }
+      render('p-visits', false);
+      return toast('تم إرسال التقييم · شكرًا ' + PATIENT.name.split(' ')[0]);
+    }
+    case 'uptype': S.upType = val; return render(current, false);
+    case 'upclear': S.upFile = ''; S.upData = ''; return render(current, false);
+    case 'upsave': {
+      if (!S.upData) { toast('اختار ملف الأول'); return; }
+      FILES.unshift({ id:'f' + (FILES.length + 1), t:S.upType, date:'٣١ ديسمبر', icon:S.upType === 'أشعة' ? 'camera' : S.upType === 'روشتة' ? 'note' : 'doc', doc:'رفع من حسابي', size:'١.٢ ميجا' });
+      S.upFile = ''; S.upData = '';
+      render('p-records', false);
+      return toast('اتحفظ في ملفك الطبي');
+    }
+    case 'famselect': {
+      const m = S.fam.find(x => x.id === val);
+      if (m) { S.bookFor = m.name; render('p-booking', false); return toast('الحجز بقى لـ ' + m.name); }
+      return;
+    }
+    case 'famrel': S.famRel = val; return render(current, false);
+    case 'famadd': {
+      const nm = S.draft['fm-name'] || ($('#fm-name') || {}).value || 'فرد جديد';
+      const ag = S.draft['fm-age'] || ($('#fm-age') || {}).value || '—';
+      S.fam.push({ id:'m' + (S.fam.length + 1), name:nm, rel:S.famRel, age:+ag || 5 });
+      render('p-family', false);
+      return toast('اتضاف ' + nm + ' لأفراد العائلة');
+    }
+    case 'tog': S.tog[val] = !S.tog[val]; return render(current, false);
+    case 'pointsuse': return toast('محتاج نقطة واحدة كمان عشان زيارة مجانية');
+    case 'addcard': return toast('بنفتح نافذة البنك لإضافة البطاقة…');
+    case 'dlcopy': return toast('بيتجهز ملف PDF… هيوصلك لينك على الموبايل');
+    case 'delacc': return toast('هيوصلك كود تأكيد على الموبايل قبل الحذف');
+    case 'wa': return toast('بنفتح واتساب على ٠١٠ ٢١٣٢ ٤٥٧٦');
+    case 'helmsg': return toast('تم إرسال رسالتك · بنرد في نفس اليوم');
+    case 'faq': S.faq = (S.faq === +val ? -1 : +val); return render(current, false);
+    case 'bio': render('d-today', true); return toast('اتأكدت البصمة · أهلًا د. هالة');
+    case 'sharelink': {
+      try { if (navigator.clipboard) navigator.clipboard.writeText('https://clinic.nile/book/hala').catch(() => {}); } catch (e) {}
+      return toast('اتنسخ لينك العيادة · ابعته للمرضى');
+    }
+    case 'map': return toast('بنفتح خرائط جوجل على ٢٧ شارع الجمهورية، المنصورة');
+    case 'rxdose': S.rxDose = val; return render(current, false);
+    case 'rxdur': S.rxDur = val; return render(current, false);
+    case 'rxadd': {
+      const nm = S.draft['rx-name'] || ($('#rx-name') || {}).value || '';
+      if (!nm.trim()) { toast('اكتب اسم الدواء الأول'); return; }
+      S.rx.push({ name:nm, dose:S.rxDose + ' · ' + S.rxDur });
+      render('d-visit/b4', false);
+      return toast('اتضاف للوصفة · ' + nm);
+    }
+    case 'svc': {
+      const [i, dlt] = val.split('|');
+      const sv = S.services[+i];
+      if (sv) sv.p = Math.max(50, sv.p + (+dlt));
+      return render(current, false);
+    }
+    case 'renew': render(current, false); return toast('اتجدد الاشتراك لحد ٢٨ فبراير');
+    case 'statspan': S.statSpan = S.statSpan === 'أسبوع' ? 'شهر' : 'أسبوع'; return render(current, false);
+    case 'consult': S.consultMin = Math.min(60, Math.max(10, S.consultMin + (+val))); return render(current, false);
+    case 'maxper': S.maxPer = Math.min(8, Math.max(1, S.maxPer + (+val))); return render(current, false);
+    case 'breset': S.filter = 'الكل'; return render('d-bookings', false);
     case 'save': return toast('تم الحفظ ✓');
     case 'logout': return go(current[0] === 'd' ? 'd-login' : 'p-onboard');
     case 'call': return toast('بنفتح الاتصال بالعيادة ٠١٠ ٢١٣٢ ٤٥٧٦');
@@ -1675,10 +2080,25 @@ scr.addEventListener('click', e => {
 });
 
 scr.addEventListener('input', e => {
-  if (e.target.id === 'q') filterDocs(e.target.value);
+  if (e.target.id === 'q') { filterDocs(e.target.value); return; }
+  if (e.target.id) S.draft[e.target.id] = e.target.value;
 });
 
 scr.addEventListener('change', e => {
+  if (e.target.id === 'upFile') {
+    const uf = e.target.files && e.target.files[0];
+    if (!uf) return;
+    const ur = new FileReader();
+    ur.onload = () => {
+      const arU = /[\u0600-\u06FF]/.test(uf.name);
+      S.upFile = arU ? uf.name : S.upType + '-٣١-ديسمبر.png';
+      S.upData = ur.result;
+      render(current, false);
+      toast('اتاختار الملف');
+    };
+    ur.readAsDataURL(uf);
+    return;
+  }
   if (e.target.id !== 'proofFile') return;
   const f = e.target.files && e.target.files[0];
   if (!f) return;

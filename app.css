@@ -324,3 +324,4 @@ textarea.inp{height:80px;padding:12px 14px;resize:none;line-height:1.6}
 .proof-row span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .way-btn{display:inline-flex;align-items:center;gap:6px;margin-top:9px;background:#F4FBF9;color:#0F766E;border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:800;box-shadow:0 0 0 1.2px #CFE5DE}
 .way-chip{display:flex;align-items:center;gap:7px;margin-top:9px;background:#DEF5EE;color:#0C7A66;border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:800}
+.step{width:30px;height:30px;border-radius:10px;background:#F1F7F5;color:#0F766E;font-size:16px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 1px #E2EFEA}
