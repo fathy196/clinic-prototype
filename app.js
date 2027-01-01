@@ -1684,8 +1684,10 @@ scr.addEventListener('change', e => {
   if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    S.proof = f.name; S.proofData = r.result;
-    const a = curAppt(); a.proof = f.name; a.proofData = r.result;
+    const arName = /[\u0600-\u06FF]/.test(f.name);
+    const label = arName ? f.name : 'تحويل-' + (S.method === 'vodafone' ? 'فودافون-كاش' : 'إنستاباي') + '.png';
+    S.proof = label; S.proofData = r.result;
+    const a = curAppt(); a.proof = label; a.proofData = r.result;
     render(current, false);
     toast('تم رفع صورة التحويل');
   };
