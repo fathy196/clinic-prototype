@@ -32,11 +32,19 @@ svg{display:block}
 
 .layout{display:grid;grid-template-columns:412px minmax(0,1fr);gap:36px;align-items:start}
 .stage-col{position:sticky;top:20px}
-.phone-stage{width:408px;margin:0 auto}
+.phone-stage{width:408px;height:862px;margin:0 auto}
 .phone{
-  width:408px;height:862px;padding:9px;background:#0C231F;border-radius:48px;
-  box-shadow:0 34px 60px -22px rgba(11,59,54,.55),0 0 0 1px rgba(255,255,255,.06) inset;
-  transform-origin:top center;
+  position:relative;width:408px;height:862px;padding:10px;background:#0A1614;border-radius:56px;
+  box-shadow:0 34px 60px -22px rgba(11,59,54,.55),0 0 0 1px rgba(255,255,255,.08) inset,0 0 0 3px rgba(0,0,0,.35);
+  flex:none;
+}
+.island{
+  position:absolute;top:20px;left:50%;transform:translateX(-50%);
+  width:114px;height:33px;background:#000;border-radius:999px;z-index:30;pointer-events:none;
+}
+.island .cam{
+  position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  width:9px;height:9px;border-radius:50%;background:#101f1d;box-shadow:0 0 0 1px rgba(255,255,255,.07) inset;
 }
 .scr{
   width:390px;height:844px;background:#F4F9F7;border-radius:39px;overflow:hidden;
@@ -103,10 +111,10 @@ svg{display:block}
 .nav-item.on{color:#0F766E}
 
 /* ============ components ============ */
-.sec{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 10px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 4px 10px}
 .sec:first-child{margin-top:6px}
-.sec h2{margin:0;font-size:13.5px;font-weight:800;color:#0F766E}
-.sec .link{font-size:11.5px;font-weight:700;color:#0F766E;opacity:.85}
+.sec h2{margin:0;font-size:13.5px;font-weight:800;color:#0F766E;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec .link{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#0F766E;opacity:.85}
 .card{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #E8F1EE;overflow:hidden}
 .card.pad{padding:14px}
 .row{display:flex;align-items:center;gap:11px;padding:12px 14px;width:100%;text-align:right}

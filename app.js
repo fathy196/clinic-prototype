@@ -1324,19 +1324,10 @@ function step(d) {
 $('#prevBtn').addEventListener('click', () => step(-1));
 $('#nextBtn').addEventListener('click', () => step(1));
 
-/* ---------- fit the phone ---------- */
-const phone = $('#phone'), stage = $('#stage');
-function fit() {
-  const s = Math.min(1, (window.innerHeight - 205) / 862, (window.innerWidth < 1080 ? (window.innerWidth - 60) / 408 : 1));
-  phone.style.transform = `scale(${s})`;
-  stage.style.width = 408 * s + 'px';
-  stage.style.height = 862 * s + 'px';
-}
-window.addEventListener('resize', fit);
+/* ---------- fixed-size phone (never rescales) ---------- */
 
 /* ---------- boot ---------- */
 buildList();
-fit();
 const fromHash = decodeURIComponent(location.hash.replace('#', ''));
 render(isPhone(fromHash.split('/')[0]) ? fromHash : 'p-onboard', false);
 
