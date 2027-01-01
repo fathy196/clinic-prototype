@@ -172,7 +172,7 @@ const hdr = o => `
 </header>`;
 
 const sheet = inner => `<div class="sheet">${inner}</div>`;
-const sec = (t, action, go) => `<div class="sec"><h2>${t}</h2>${action ? `<button class="link" data-go="${go}">${action}</button>` : ''}</div>`;
+const sec = (t, action, go) => `<div class="sec"><h2>${t}</h2>${action ? (go ? `<button class="link" data-go="${go}">${action}</button>` : `<span class="link">${action}</span>`) : ''}</div>`;
 const stat = (v, l, left) => `<div class="stat ${left ? 'left' : ''}"><b>${v}</b><span>${l}</span></div>`;
 const page = (inner, role, active) => `<div class="scroll">${inner}</div>${role ? navBar(role, active) : ''}`;
 const badge = st => `<span class="badge ${st === 'مكتمل' || st === 'مؤكد' ? 'ok' : st === 'مستني' ? 'wait' : 'cancel'}">${st}</span>`;
@@ -1169,7 +1169,14 @@ function render(id, push = true) {
     $('#nowT').textContent = active.t;
     document.querySelectorAll('.item').forEach(el => el.classList.toggle('on', el.dataset.open === base));
     const cur = document.querySelector('.item.on');
-    if (cur && push) cur.scrollIntoView({ block: 'nearest' });
+    if (cur && push && window.__keepListScroll !== false) {
+      const col = cur.closest('.list-col');
+      if (col && col.scrollHeight > col.clientHeight + 4) {
+        const li = col.getBoundingClientRect(), ci = cur.getBoundingClientRect();
+        if (ci.top < li.top + 8) col.scrollTop += ci.top - (li.top + 8);
+        else if (ci.bottom > li.bottom - 8) col.scrollTop += ci.bottom - (li.bottom - 8);
+      }
+    }
   }
   history.replaceState(null, '', '#' + id);
   const otp = $('.otp input:last-child', scr);
