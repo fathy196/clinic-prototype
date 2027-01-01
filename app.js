@@ -537,7 +537,10 @@ P['p-confirmed'] = () => {
     <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الميعاد</span><span class="b7">${a.short} · ${a.time}</span></div>
     <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رقم الحجز</span><span class="b7" style="direction:ltr">${a.code}</span></div>
     <div class="flex between f12" style="margin-bottom:7px"><span class="muted">طريقة الدفع</span><span class="b7">${a.method}</span></div>
-    <div class="flex between f12"><span class="muted">${paid ? 'الإجمالي المدفوع' : 'المطلوب دفعه في العيادة'}</span><span class="b7">${money(total)}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الكشف</span><span class="b7">${money(a.price)}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رسوم الحجز</span><span class="b7">${money(a.fee)}</span></div>
+    <div class="hr"></div>
+    <div class="flex between f12"><span class="b8">${paid ? 'الإجمالي المدفوع' : 'المطلوب دفعه في العيادة'}</span><span class="b8">${money(total)}</span></div>
   </div>
 
   <div class="mt14">
@@ -562,6 +565,7 @@ ${sheet(`
     <div class="tiny">المطلوب تحويله</div>
     <div class="b8" style="font-size:26px;margin-top:2px">${money(total)}</div>
     <div class="sm mt6">لـ ${d.name} · ${METHOD_NAME[S.method]}</div>
+    <div class="tiny muted" style="margin-top:4px">الكشف ${money(a.price)} + رسوم الحجز ${money(a.fee)}</div>
   </div>
   <div class="hr"></div>
   <div class="cd">
@@ -623,6 +627,8 @@ P['p-pending'] = () => {
     <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الميعاد</span><span class="b7">${a.short} · ${a.time}</span></div>
     <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رقم الحجز</span><span class="b7" style="direction:ltr">${a.code}</span></div>
     <div class="flex between f12" style="margin-bottom:7px"><span class="muted">طريقة الدفع</span><span class="b7">${a.method}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الكشف</span><span class="b7">${money(a.price)}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رسوم الحجز</span><span class="b7">${money(a.fee)}</span></div>
     <div class="flex between f12"><span class="muted">المطلوب دفعه</span><span class="b8">${money(a.price + a.fee)}</span></div>
   </div>
   <div class="card pad mt10">
@@ -696,6 +702,7 @@ ${sheet(`<div class="filters">
         <span class="chip mint">${ic('cal', 13)} ${a.short} · ${a.time}</span>
         <span class="b7 f12">${money(a.price + a.fee)}</span>
       </div>
+      <div class="tiny muted" style="margin-top:5px">الكشف ${money(a.price)} + رسوم الحجز ${money(a.fee)}</div>
       ${a.payKind === 'cash' && a.status === 'مؤكد' ? `<div class="tiny" style="margin-top:6px;color:#B4761A">${ic('cash', 13)} هتدفع في العيادة${a.late ? ' · متأخر ١٠ دقايق' : ''}</div>` : ''}
       ${a.late && a.status === 'مؤكد' ? (a.onWay
         ? `<div class="way-chip">${ic('check', 14)} العيادة عارفة إنك في الطريق</div>`
@@ -735,6 +742,7 @@ ${sheet(`
     <div class="row"><div class="icbox">${ic('cal', 19)}</div><div class="grow"><div class="sm">الميعاد</div><div class="b7 f13">${a.short} · ${a.time}</div></div></div>
     <div class="row"><div class="icbox">${ic('pin', 19)}</div><div class="grow"><div class="sm">العيادة</div><div class="b7 f13">${d.clinic}</div></div><span class="chip" data-act="call">${ic('phone', 13)}</span></div>
     <div class="row"><div class="icbox">${ic('tooth', 19)}</div><div class="grow"><div class="sm">الخدمة</div><div class="b7 f13">${a.service} · ٢٠ دقيقة</div></div></div>
+    <div class="row"><div class="icbox">${ic('cash', 19)}</div><div class="grow"><div class="sm">الكشف + رسوم الحجز</div><div class="b7 f13">${money(a.price)} + ${money(a.fee)}</div></div></div>
     <div class="row"><div class="icbox">${ic('card', 19)}</div><div class="grow"><div class="sm">${pending ? 'المطلوب دفعه' : 'الدفع'}</div><div class="b7 f13">${a.method} · ${money(a.price + a.fee)}</div></div>${pending ? `<span class="badge wait">بانتظار الدفع</span>` : a.payKind === 'cash' ? `<span class="badge wait">في العيادة</span>` : `<span class="badge ok">مدفوع</span>`}</div>
   </div>
 
