@@ -304,3 +304,23 @@ textarea.inp{height:80px;padding:12px 14px;resize:none;line-height:1.6}
 #list .grp{grid-column:1 / -1}
 #list .item{margin-bottom:0}
 @media (max-width:1180px){#list{grid-template-columns:1fr}}
+
+/* ---- payment: hold, transfer instructions, proof ---- */
+.wait-circle{width:96px;height:96px;border-radius:50%;background:#FDF1E3;color:#B4761A;display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 0 0 12px #FDF9F2}
+.bad-circle{width:96px;height:96px;border-radius:50%;background:#FBE6EC;color:#B3405E;display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 0 0 12px #FDF3F5}
+.cd{display:flex;align-items:center;gap:9px;background:#FDF7EC;border-radius:14px;padding:9px 11px;color:#B4761A}
+.cd b{font-size:15px;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.cd-track{height:4px;border-radius:99px;background:#F2E5D1;margin-top:8px;overflow:hidden}
+.cd-track i{display:block;height:100%;background:#D9A25B;border-radius:99px;transition:width .4s linear}
+.copy-row{display:flex;align-items:center;gap:9px;background:#F4FBF9;border-radius:14px;padding:9px 11px;box-shadow:0 0 0 1px #E2EFEA}
+.copy-row .val{flex:1;font-weight:800;font-size:13px;direction:ltr;text-align:right;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{display:inline-flex;align-items:center;gap:5px;background:#0F766E;color:#fff;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:800;flex:none}
+.proof-box{display:flex;align-items:center;gap:10px;width:100%;border:1.6px dashed #BBD3CC;border-radius:16px;padding:11px;text-align:right;background:#FAFDFC;cursor:pointer}
+.proof-box .pf-i{width:38px;height:38px;border-radius:50%;background:#E6F4F0;color:#0F766E;display:grid;place-items:center;flex:none}
+.proof-box .grow{flex:1}
+.proof-done{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px;background:#F4FBF9;box-shadow:0 0 0 1px #DFEEE9}
+.proof-done img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:#E6F4F0}
+.proof-row{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:#FAFDFC;border-radius:12px;padding:9px 11px;margin-top:10px;box-shadow:0 0 0 1px #E9F2EF;font-size:11.5px;font-weight:700;color:#0B3B36}
+.proof-row span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.way-btn{display:inline-flex;align-items:center;gap:6px;margin-top:9px;background:#F4FBF9;color:#0F766E;border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:800;box-shadow:0 0 0 1.2px #CFE5DE}
+.way-chip{display:flex;align-items:center;gap:7px;margin-top:9px;background:#DEF5EE;color:#0C7A66;border-radius:11px;padding:8px 11px;font-size:11.5px;font-weight:800}

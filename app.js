@@ -54,7 +54,10 @@ const ICONS = {
   heart:'<path d="M12 19.6s-6.9-4.3-6.9-9a3.9 3.9 0 0 1 6.9-2.5 3.9 3.9 0 0 1 6.9 2.5c0 4.7-6.9 9-6.9 9z"/>',
   calendarCheck:'<rect x="3.5" y="5.2" width="17" height="15.3" rx="3"/><path d="M8 3v4.2M16 3v4.2M3.5 10.4h17"/><path d="m9 14.6 2.2 2.2 4-4.2"/>',
   moon:'<path d="M20 13.2A8 8 0 1 1 10.8 4a6.6 6.6 0 0 0 9.2 9.2z"/>',
-  users:'<circle cx="9" cy="8.4" r="3.3"/><path d="M3.4 19.6c.7-3.2 3-4.8 5.6-4.8s4.9 1.6 5.6 4.8"/><path d="M16 5.6a3 3 0 0 1 0 5.8"/><path d="M17.4 14.9c2 .5 3.4 2.1 3.9 4.7"/>'
+  users:'<circle cx="9" cy="8.4" r="3.3"/><path d="M3.4 19.6c.7-3.2 3-4.8 5.6-4.8s4.9 1.6 5.6 4.8"/><path d="M16 5.6a3 3 0 0 1 0 5.8"/><path d="M17.4 14.9c2 .5 3.4 2.1 3.9 4.7"/>',
+  copy:'<rect x="8.6" y="8.6" width="11" height="11" rx="2.6"/><path d="M15.2 5.8a1.8 1.8 0 0 0-1.8-1.8H5.6a1.8 1.8 0 0 0-1.8 1.8v7.8a1.8 1.8 0 0 0 1.8 1.8"/>',
+  img:'<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="3"/><circle cx="8.9" cy="9.8" r="1.5"/><path d="m5.2 17.4 4.7-4.4 3.1 2.9 2.4-2.2 3.4 3.1"/>',
+  upload:'<path d="M12 16.2V4.8"/><path d="m8.3 8.5 3.7-3.7 3.7 3.7"/><path d="M4.8 19.2h14.4"/>'
 };
 function ic(n, s = 20, extra = '') {
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic ${extra}">${ICONS[n] || ''}</svg>`;
@@ -89,7 +92,7 @@ const WEEK = [
   { d:'الثلاثاء', n:'٢٩' }, { d:'الأربعاء', n:'٣٠' }, { d:'الخميس', n:'٣١' }, { d:'الجمعة', n:'١' }
 ];
 const SLOTS = ['٤:٠٠ م','٤:٣٠ م','٥:٠٠ م','٥:٣٠ م','٦:٠٠ م','٦:٣٠ م','٧:٠٠ م','٧:٣٠ م'];
-const TAKEN = ['٥:٠٠ م','٦:٣٠ م'];
+let TAKEN = ['٥:٠٠ م','٦:٣٠ م'];
 
 const VISITS = [
   { date:'٢٨ ديسمبر', t:'حشو ضرس علوي', d:'د. هالة منصور', p:300, icon:'tooth' },
@@ -124,19 +127,20 @@ const S = {
   filter: 'الكل',
   ptab: 'الجاية',
   appts: [
-    { id:'a1', doc:'hala', when:'الخميس ٣١ ديسمبر · ٧:٣٠ م', short:'الخميس ٣١ ديسمبر', time:'٧:٣٠ م',
-      service:'أسنان تجميلي', price:300, fee:10, status:'مؤكد', code:'NL-4821', method:'إنستاباي' }
+    { id:'a1', doc:'hala', when:'الخميس ٣١ ديسمبر · ٥:٣٠ م', short:'الخميس ٣١ ديسمبر', time:'٥:٣٠ م',
+      service:'أسنان تجميلي', price:300, fee:10, status:'مؤكد', code:'NL-4821', method:'الدفع في العيادة',
+      payKind:'cash', late:true, lateMin:10, onWay:false }
   ],
   bookings: [
-    { id:'b1', name:'محمد سامي',    time:'٤:٠٠ م',  service:'كشف + أشعة',  price:310, status:'مكتمل', phone:'010 2745 5810', note:'حساسية بنسلين' },
+    { id:'b1', name:'سامح فؤاد',    time:'٤:٠٠ م',  service:'كشف + أشعة',  price:310, status:'مكتمل', phone:'010 6655 1122', note:'' },
     { id:'b2', name:'سارة الجندي',  time:'٤:٣٠ م',  service:'حشو ضرس',     price:500, status:'مكتمل', phone:'011 2298 4410', note:'' },
     { id:'b3', name:'عمرو الحلواني', time:'٥:٠٠ م', service:'كشف',         price:300, status:'مكتمل', phone:'010 6612 8842', note:'' },
-    { id:'b4', name:'نهى الشاذلي',  time:'٥:٣٠ م',  service:'تنظيف جير',   price:250, status:'مستني', phone:'012 8845 3311', note:'قلق من إبرة البنج' },
+    { id:'b4', name:'محمد سامي',    time:'٥:٣٠ م',  service:'أسنان تجميلي', price:300, status:'مستني', phone:'010 2745 5810', note:'حساسية بنسلين', late:true, lateMin:10, onWay:false, payKind:'cash' },
     { id:'b5', name:'هدى عبد الله', time:'٦:٠٠ م',  service:'كشف',         price:300, status:'ملغي',  phone:'015 5567 2200', note:'' },
     { id:'b6', name:'أحمد فتحي',    time:'٦:٣٠ م',  service:'حشو ضرس',     price:500, status:'مستني', phone:'010 9981 4477', note:'' },
     { id:'b7', name:'منى إبراهيم',  time:'٧:٠٠ م',  service:'كشف',         price:300, status:'مكتمل', phone:'011 4477 9932', note:'' },
     { id:'b8', name:'يوسف الشربيني', time:'٧:٣٠ م', service:'كشف',         price:300, status:'مكتمل', phone:'010 2233 8890', note:'' },
-    { id:'b9', name:'رنا مصطفى',    time:'٨:٠٠ م',  service:'تنظيف جير',   price:250, status:'مكتمل', phone:'012 7788 1120', note:'' }
+    { id:'b9', name:'رنا مصطفى',    time:'٨:٠٠ م',  service:'تنظيف جير',   price:250, status:'مكتمل', phone:'012 7788 1120', note:'' },
   ],
   periods: [
     { id:'p1', name:'صباحي', from:'١٠:٠٠ ص', to:'١:٠٠ م', count:4, open:true },
@@ -144,6 +148,12 @@ const S = {
     { id:'p3', name:'إضافي', from:'٩:٣٠ م',  to:'١١:٠٠ م', count:0, open:false }
   ],
   payMethods: { instapay:true, vodafone:true, cash:true },
+  depositOn: false,
+  proof: '', proofData: '', lastBooking: 'a1', cd: 1800, released: [],
+  pays: [
+    { id:'pp1', name:'أحمد فتحي', time:'٦:٣٠ م', service:'حشو ضرس', amount:500, method:'إنستاباي', at:'١١:٤٠ ص', proof:'تحويل-احمد.jpg', status:'بانتظار' },
+    { id:'pp2', name:'رنا مصطفى', time:'٨:٠٠ م', service:'تنظيف جير', amount:250, method:'فودافون كاش', at:'١٢:٠٥ م', proof:'محفظة-رنا.png', status:'بانتظار' }
+  ],
   cancelPolicy: true,
   notifRead: false,
   reason: 'مش هقدر أروح',
@@ -175,7 +185,57 @@ const sheet = inner => `<div class="sheet">${inner}</div>`;
 const sec = (t, action, go) => `<div class="sec"><h2>${t}</h2>${action ? (go ? `<button class="link" data-go="${go}">${action}</button>` : `<span class="link">${action}</span>`) : ''}</div>`;
 const stat = (v, l, left) => `<div class="stat ${left ? 'left' : ''}"><b>${v}</b><span>${l}</span></div>`;
 const page = (inner, role, active) => `<div class="scroll">${inner}</div>${role ? navBar(role, active) : ''}`;
-const badge = st => `<span class="badge ${st === 'مكتمل' || st === 'مؤكد' ? 'ok' : st === 'مستني' ? 'wait' : 'cancel'}">${st}</span>`;
+const badge = st => `<span class="badge ${st === 'مكتمل' || st === 'مؤكد' ? 'ok' : (st === 'مستني' || st === 'بانتظار تأكيد الدفع') ? 'wait' : 'cancel'}">${st}</span>`;
+
+/* ---------- payment helpers ---------- */
+const METHOD_NAME = { card:'بطاقة', instapay:'إنستاباي', vodafone:'فودافون كاش', cash:'الدفع في العيادة' };
+const PAY_TO = {
+  instapay: { label:'عنوان إنستاباي', value:'clinic.nile@instapay', note:'تحويل فوري من تطبيق بنكك' },
+  vodafone: { label:'محفظة فودافون كاش', value:'01027455810', note:'حوّل من محفظتك على الرقم ده' },
+  card:     { label:'بطاقة بنكية', value:'•••• ٤٢٤٢', note:'الدفع بيتم في الخطوة الجاية' },
+  cash:     { label:'الاستقبال', value:'—', note:'تدفع في العيادة' }
+};
+const curAppt = () => S.appts.find(a => a.id === S.lastBooking) || S.appts[0];
+function holdSlot(slot) { if (slot && !TAKEN.includes(slot)) TAKEN.push(slot); }
+function releaseSlot(slot) { TAKEN = TAKEN.filter(x => x !== slot); }
+function expireHold(a) {
+  if (!a || a.status !== 'بانتظار تأكيد الدفع') return false;
+  a.status = 'انتهت مدة الدفع';
+  releaseSlot(a.time);
+  S.released.unshift({ name: 'محمد سامي', slot: a.time, why: 'انتهت مدة الدفع', at: 'دلوقتي' });
+  return true;
+}
+function makeBooking(status) {
+  const d = doc(S.doctor);
+  const code = 'NL-' + (4800 + S.appts.length + 21);
+  const a = {
+    id: 'a' + (S.appts.length + 1), doc: d.id,
+    when: S.day + ' ديسمبر · ' + S.slot, short: S.day + ' ديسمبر', time: S.slot,
+    service: d.spec, price: d.price, fee: 10, status, code,
+    method: METHOD_NAME[S.method] || 'إنستاباي', payKind: S.method,
+    proof: S.proof || '', proofData: S.proofData || ''
+  };
+  S.appts.unshift(a); S.lastBooking = a.id; return a;
+}
+function startCd() {
+  if (window.__cdT) { clearInterval(window.__cdT); window.__cdT = null; }
+  const tick = () => {
+    const e = document.getElementById('cd');
+    if (!e) { clearInterval(window.__cdT); window.__cdT = null; return; }
+    if (S.cd <= 0) {
+      clearInterval(window.__cdT); window.__cdT = null;
+      const a = curAppt();
+      if (expireHold(a)) { render('p-expired', false); toast('انتهت مدة الدفع · الميعاد رجع متاح'); }
+      return;
+    }
+    const m = Math.floor(S.cd / 60), sec = S.cd % 60;
+    e.textContent = AR(String(m).padStart(2, '0')) + ':' + AR(String(sec).padStart(2, '0'));
+    const b = document.getElementById('cdBar');
+    if (b) b.style.width = Math.round((S.cd / 1800) * 100) + '%';
+    S.cd = Math.max(0, S.cd - 1);
+  };
+  tick(); window.__cdT = setInterval(tick, 1000);
+}
 
 /* =========================================================
    تطبيق المريض
@@ -413,9 +473,10 @@ P['p-payment'] = (id) => {
   const d = doc(id || S.doctor);
   const total = d.price + 10;
   const methods = [
-    ['instapay', 'إنستاباي', 'تحويل فوري على ٠١٠ ٢٧٤٥ ٥٨١٠', 'wallet'],
-    ['vodafone', 'فودافون كاش', 'محفظة على نفس الرقم', 'phone'],
-    ['cash', 'كاش في العيادة', 'تدفع في الاستقبال', 'cash']
+    ['card', 'بطاقة (فيزا / ماستركارد)', 'دفع فوري وآمن · الحجز بيتأكد على طول', 'card'],
+    ['instapay', 'إنستاباي', 'تحويل على ٠١٠ ٢٧٤٥ ٥٨١٠ + رفع صورة', 'wallet'],
+    ['vodafone', 'فودافون كاش', 'محفظة على نفس الرقم + رفع صورة', 'phone'],
+    ['cash', 'الدفع في العيادة', 'مفيش دفع دلوقتي · بيتأكد على طول', 'cash']
   ];
   return page(`
 ${hdr({ sub:'الخميس ٣١ ديسمبر · ' + S.slot, title:'الدفع والتأكيد', icon:'chevR', back:true })}
@@ -423,7 +484,7 @@ ${sheet(`
   <div class="flex center-a gap10">
     <img class="av" src="${IMG[d.av] || ''}" alt="">
     <div class="grow"><div class="nm">${d.name}</div><div class="sm">${d.spec} · عيادة النيل</div></div>
-    <span class="badge ok">مؤكد</span>
+    <span class="chip">${ic('clock', 13)} محجوز ٣٠ دقيقة</span>
   </div>
   <div class="hr"></div>
   <div class="flex between f12" style="margin-bottom:8px"><span class="muted">الكشف</span><span class="b7">${money(d.price)}</span></div>
@@ -447,21 +508,24 @@ ${sheet(`
   </div>
 
   <div class="cta" style="margin-top:14px">
-    <button class="btn" data-go="p-confirmed">ادفع ${money(total)}</button>
+    <button class="btn" data-act="checkout">${S.method === 'card' ? `ادفع ${money(total)} بالبطاقة` : S.method === 'cash' ? 'أكد الحجز · هتدفع في العيادة' : `كمّل التحويل · ${money(total)}`}</button>
+    <div class="center tiny mt6">${S.method === 'card' ? 'الدفع مشفر · الحجز بيتأكد فورًا' : S.method === 'cash' ? 'الحجز بيتأكد على طول · بتدفع في الاستقبال وقت الزيارة' : 'هتوصلك تعليمات التحويل وترفع صورة الإيصال · الحجز بيتأكد بعد المراجعة'}</div>
     <div class="center tiny mt6">بالدفع أنت موافق على سياسة الإلغاء: إلغاء مجاني قبل ٣ ساعات</div>
   </div>
 </div>`, 'p', 'p-home');
 };
 
 P['p-confirmed'] = () => {
-  const d = doc(S.doctor);
-  const last = S.appts[S.appts.length - 1];
+  const a = curAppt();
+  const d = doc(a.doc);
+  const paid = a.payKind === 'card';
+  const total = a.price + a.fee;
   return page(`
 <div class="content" style="padding-top:26px">
   <div class="ok-circle">${ic('check', 44)}</div>
   <div class="center">
     <div class="b8" style="font-size:21px">تم الحجز بنجاح</div>
-    <div class="sm mt6">هنبعتلك تذكير قبل الميعاد بساعة</div>
+    <div class="sm mt6">${paid ? 'الدفع تم · هنبعتلك تذكير قبل الميعاد بساعة' : 'هتدفع في العيادة'}</div>
   </div>
   <div class="card pad mt18">
     <div class="flex center-a gap10">
@@ -470,10 +534,12 @@ P['p-confirmed'] = () => {
       <span class="badge ok">مؤكد</span>
     </div>
     <div class="hr"></div>
-    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الميعاد</span><span class="b7">${last ? last.short + ' · ' + last.time : 'الخميس ٣١ ديسمبر · ٧:٣٠ م'}</span></div>
-    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رقم الحجز</span><span class="b7" style="direction:ltr">${last ? last.code : 'NL-4821'}</span></div>
-    <div class="flex between f12"><span class="muted">الإجمالي المدفوع</span><span class="b7">${money(d.price + 10)}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الميعاد</span><span class="b7">${a.short} · ${a.time}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رقم الحجز</span><span class="b7" style="direction:ltr">${a.code}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">طريقة الدفع</span><span class="b7">${a.method}</span></div>
+    <div class="flex between f12"><span class="muted">${paid ? 'الإجمالي المدفوع' : 'المطلوب دفعه في العيادة'}</span><span class="b7">${money(total)}</span></div>
   </div>
+
   <div class="mt14">
     <button class="btn" data-go="p-appointments">شوف مواعيدي</button>
     <button class="btn ghost sm mt6" data-act="calendar">${ic('cal', 17)} ضيفه لتقويم الموبايل</button>
@@ -482,9 +548,134 @@ P['p-confirmed'] = () => {
 </div>`, 'p', 'p-appointments');
 };
 
+P['p-transfer'] = () => {
+  const a = curAppt();
+  const d = doc(a.doc);
+  const pay = PAY_TO[S.method] || PAY_TO.instapay;
+  const total = a.price + a.fee;
+  const proof = S.proof || a.proof || '';
+  const proofData = S.proofData || a.proofData || '';
+  return page(`
+${hdr({ sub: `حجز ${a.code} · ${a.short} · ${a.time}`, title:'تعليمات الدفع', icon:'chevR', back:true })}
+${sheet(`
+  <div class="center">
+    <div class="tiny">المطلوب تحويله</div>
+    <div class="b8" style="font-size:26px;margin-top:2px">${money(total)}</div>
+    <div class="sm mt6">لـ ${d.name} · ${METHOD_NAME[S.method]}</div>
+  </div>
+  <div class="hr"></div>
+  <div class="cd">
+    <span class="icbox" style="background:#F6E7CF;color:#B4761A">${ic('clock', 18)}</span>
+    <div class="grow"><div class="b7 f12">الميعاد محجوز لك مؤقتًا</div><div class="tiny">لو المدة خلصت بيرجع لغيره</div></div>
+    <b id="cd">${AR('30:00')}</b>
+  </div>
+  <div class="cd-track"><i id="cdBar" style="width:100%"></i></div>`)}
+<div class="content">
+  ${sec('حوّل على', METHOD_NAME[S.method])}
+  <div class="card pad">
+    <div class="tiny">${pay.label}</div>
+    <div class="copy-row mt6">
+      <span class="val">${pay.value}</span>
+      <button class="copy-btn" data-act="copy" data-val="${pay.value}">${ic('copy', 14)} نسخ</button>
+    </div>
+    <div class="tiny muted" style="margin-top:7px">حوّل بنفس المبلغ بالظبط — التحويل من رقم تاني بيأخر التأكيد.</div>
+  </div>
+  ${sec('صورة التحويل', proof ? 'تم الرفع' : 'مطلوبة')}
+  ${proofData ? `<div class="proof-done"><img src="${proofData}" alt=""><div class="grow"><div class="b7 f12">${proof}</div><div class="tiny" style="color:#0C7A66">جاهزة للإرسال</div></div><button class="chip" data-act="reproof">غيّر</button></div>`
+    : `<label class="proof-box"><span class="pf-i">${ic('upload', 18)}</span><span class="grow" style="text-align:right"><span class="b7 f12.5" style="display:block">ارفع صورة التحويل</span><span class="tiny" style="display:block;margin-top:2px">سكرين شوت من التطبيق أو صورة الإيصال</span></span><span class="chip">اختار صورة</span><input type="file" id="proofFile" accept="image/*" hidden></label>`}
+  <div class="cta" style="margin-top:14px;position:static">
+    <button class="btn" data-act="confirmTransfer">أكدت التحويل</button>
+    <button class="btn soft sm mt6" data-act="switchcard">ادفع ببطاقة بدل التحويل</button>
+    <div class="center tiny mt6">هنأكد الحجز أول ما نتحقق من التحويل · عادة أقل من ٣٠ دقيقة</div>
+  </div>
+  ${sec('خطوات التحويل', '٣ خطوات')}
+  <div class="card">
+    ${[['١', 'افتح تطبيق البنك أو المحفظة واختار تحويل'], ['٢', `حوّل ${money(total)} على ${pay.label}`], ['٣', 'ارفع صورة التحويل تحت وهنراجعها']].map(([n, t]) => `<div class="row"><div class="icbox" style="background:#E6F4F0;color:#0F766E;font-weight:800">${n}</div><div class="grow"><div class="b7 f12">${t}</div></div></div>`).join('')}
+  </div>
+</div>`, 'p', 'p-appointments');
+};
+
+P['p-pending'] = () => {
+  const a = curAppt();
+  const d = doc(a.doc);
+  const proof = a.proof || '';
+  return page(`
+<div class="content" style="padding-top:22px">
+  <div class="wait-circle">${ic('clock', 42)}</div>
+  <div class="center">
+    <div class="b8" style="font-size:21px">بانتظار تأكيد الدفع</div>
+    <div class="sm mt6">هنأكد حجزك أول ما نتحقق من التحويل</div>
+  </div>
+  <div class="card pad mt14" style="background:#FDF7EC;box-shadow:none">
+    <div class="flex center-a gap10" style="color:#B4761A">
+      ${ic('alert', 19)}
+      <div class="grow"><div class="f11 b7" style="line-height:1.6">الميعاد محجوز لك مؤقتًا · فاضل <b id="cd">${AR('30:00')}</b> على انتهاء الحجز</div>
+      <div class="tiny" style="margin-top:3px">لو المدة خلصت قبل ما نتأكد، الميعاد بيرجع متاح لغيره</div></div>
+    </div>
+  </div>
+  <div class="card pad mt10">
+    <div class="flex center-a gap10">
+      <img class="av" src="${IMG[d.av] || ''}" alt="">
+      <div class="grow"><div class="nm">${d.name}</div><div class="sm">${d.spec} · عيادة النيل</div></div>
+      ${badge(a.status)}
+    </div>
+    <div class="hr"></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الميعاد</span><span class="b7">${a.short} · ${a.time}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رقم الحجز</span><span class="b7" style="direction:ltr">${a.code}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">طريقة الدفع</span><span class="b7">${a.method}</span></div>
+    <div class="flex between f12"><span class="muted">المطلوب دفعه</span><span class="b8">${money(a.price + a.fee)}</span></div>
+  </div>
+  <div class="card pad mt10">
+    <div class="flex center-a gap10">
+      <div class="icbox">${ic(proof ? 'check' : 'img', 18)}</div>
+      <div class="grow"><div class="b7 f12">${proof ? 'صورة التحويل اتسجلت' : 'مفيش صورة تحويل مرفوعة'}</div><div class="sm">${proof || 'ارفع صورة التحويل عشان نراجعها بسرعة'}</div></div>
+      <button class="chip" data-go="p-transfer">${proof ? 'غيّر' : 'ارفع'}</button>
+    </div>
+  </div>
+  <div class="mt14">
+    <button class="btn" data-go="p-appointments">شوف مواعيدي</button>
+    <button class="btn ghost sm mt6" data-act="releaseHold">إلغاء الحجز وتحرير الميعاد</button>
+    <button class="btn soft sm mt6" data-go="p-home">رجوع للرئيسية</button>
+  </div>
+</div>`, 'p', 'p-appointments');
+};
+
+P['p-expired'] = () => {
+  const a = curAppt();
+  const d = doc(a.doc);
+  return page(`
+<div class="content" style="padding-top:22px">
+  <div class="bad-circle">${ic('clock', 42)}</div>
+  <div class="center">
+    <div class="b8" style="font-size:21px">انتهت مدة الدفع</div>
+    <div class="sm mt6">الحجز اتلغى تلقائيًا والميعاد رجع متاح تاني</div>
+  </div>
+  <div class="card pad mt18">
+    <div class="flex center-a gap10">
+      <img class="av" src="${IMG[d.av] || ''}" alt="">
+      <div class="grow"><div class="nm">${d.name}</div><div class="sm">${d.spec} · عيادة النيل</div></div>
+      <span class="badge cancel">اتلغى</span>
+    </div>
+    <div class="hr"></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الميعاد اللي كان محجوز</span><span class="b7">${a.short} · ${a.time}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">رقم الحجز</span><span class="b7" style="direction:ltr">${a.code}</span></div>
+    <div class="flex between f12"><span class="muted">حالة الميعاد</span><span class="badge ok">متاح للحجز</span></div>
+  </div>
+  <div class="card pad mt10" style="background:#FDF1E3;box-shadow:none">
+    <div class="flex center-a gap10" style="color:#B4761A">${ic('alert', 18)}<div class="f11 b7" style="line-height:1.6">مفيش أي مبلغ اتخصم. لو لسه عايز الميعاد، احجزه تاني وادفع ببطاقة عشان يتأكد على طول.</div></div>
+  </div>
+  <div class="mt14">
+    <button class="btn" data-go="p-booking">احجز الميعاد تاني</button>
+    <button class="btn ghost sm mt6" data-go="p-doctors">شوف دكاترة تانية</button>
+    <button class="btn soft sm mt6" data-go="p-home">رجوع للرئيسية</button>
+  </div>
+</div>`, 'p', 'p-appointments');
+};
+
 P['p-appointments'] = () => {
-  const up = S.appts.filter(a => a.status === 'مؤكد');
-  const done = S.appts.filter(a => a.status !== 'مؤكد');
+  const live = a => a.status === 'مؤكد' || a.status === 'بانتظار تأكيد الدفع';
+  const up = S.appts.filter(live);
+  const done = S.appts.filter(a => !live(a));
   const list = S.ptab === 'الجاية' ? up : done;
   return page(`
 ${hdr({ sub:'مواعيدي', title:'المواعيد', icon:'plus', iconGo:'p-doctors' })}
@@ -505,6 +696,10 @@ ${sheet(`<div class="filters">
         <span class="chip mint">${ic('cal', 13)} ${a.short} · ${a.time}</span>
         <span class="b7 f12">${money(a.price + a.fee)}</span>
       </div>
+      ${a.payKind === 'cash' && a.status === 'مؤكد' ? `<div class="tiny" style="margin-top:6px;color:#B4761A">${ic('cash', 13)} هتدفع في العيادة${a.late ? ' · متأخر ١٠ دقايق' : ''}</div>` : ''}
+      ${a.late && a.status === 'مؤكد' ? (a.onWay
+        ? `<div class="way-chip">${ic('check', 14)} العيادة عارفة إنك في الطريق</div>`
+        : `<span class="way-btn" data-act="onway" data-val="${a.id}">${ic('pin', 14)} أنا في الطريق</span>`) : ''}
     </button>`;
   }).join('') : `<div class="center" style="padding:34px 10px">
     <div class="icbox lg" style="margin:0 auto 12px">${ic('cal', 24)}</div>
@@ -521,7 +716,8 @@ ${sheet(`<div class="filters">
 P['p-appt'] = (id) => {
   const a = S.appts.find(x => x.id === (id || 'a1')) || S.appts[0];
   const d = doc(a.doc);
-  const cancelled = a.status === 'ملغي';
+  const cancelled = a.status === 'ملغي' || a.status === 'انتهت مدة الدفع';
+  const pending = a.status === 'بانتظار تأكيد الدفع';
   return page(`
 ${hdr({ sub:'كود الحجز ' + a.code, title:'تفاصيل الحجز', icon:'chevR', back:true })}
 ${sheet(`
@@ -531,18 +727,23 @@ ${sheet(`
     ${badge(a.status)}
   </div>`)}
 <div class="content">
-  ${cancelled ? `<div class="card pad" style="background:#FBE6EC;box-shadow:none;margin-bottom:10px"><div class="flex center-a gap10" style="color:#B3405E">${ic('alert', 19)}<div class="b7 f12.5">الحجز ده اتلغى ومش محسوب عليك</div></div></div>` : ''}
+  ${cancelled ? `<div class="card pad" style="background:#FBE6EC;box-shadow:none;margin-bottom:10px"><div class="flex center-a gap10" style="color:#B3405E">${ic('alert', 19)}<div class="b7 f12.5">${a.status === 'انتهت مدة الدفع' ? 'انتهت مدة الدفع فاتلغى الحجز · الميعاد رجع متاح' : 'الحجز ده اتلغى ومش محسوب عليك'}</div></div></div>` : ''}
+  ${a.payKind === 'cash' && a.status === 'مؤكد' ? `<div class="card pad" style="background:#FDF7EC;box-shadow:none;margin-bottom:10px"><div class="flex center-a gap10" style="color:#B4761A">${ic('cash', 19)}<div class="grow"><div class="b7 f12.5">هتدفع في العيادة</div><div class="tiny" style="margin-top:2px">مفيش دفع أونلاين · بتدفع في الاستقبال وقت الزيارة</div></div></div></div>` : ''}
+  ${a.late && a.status === 'مؤكد' ? `<div class="card pad" style="background:#FEFAF3;box-shadow:0 0 0 1.5px #F1DFC6;margin-bottom:10px"><div class="flex center-a gap10" style="color:#B4761A">${ic('clock', 19)}<div class="grow"><div class="b7 f12.5">متأخر ١٠ دقايق عن ${a.time}</div><div class="tiny" style="margin-top:2px">${a.onWay ? 'قلت للعيادة إنك في الطريق · الحجز محفوظ' : 'قول للعيادة إنك في الطريق عشان الدكتور يستقبلك'}</div></div></div></div>` : ''}
+  ${pending ? `<div class="card pad" style="background:#FDF7EC;box-shadow:none;margin-bottom:10px"><div class="flex center-a gap10" style="color:#B4761A">${ic('clock', 19)}<div class="grow"><div class="b7 f12.5">بانتظار تأكيد الدفع</div><div class="tiny" style="margin-top:2px">ارفع صورة التحويل وهنأكد حجزك · الميعاد محجوز لك مؤقتًا</div></div></div></div>` : ''}
   <div class="card">
     <div class="row"><div class="icbox">${ic('cal', 19)}</div><div class="grow"><div class="sm">الميعاد</div><div class="b7 f13">${a.short} · ${a.time}</div></div></div>
     <div class="row"><div class="icbox">${ic('pin', 19)}</div><div class="grow"><div class="sm">العيادة</div><div class="b7 f13">${d.clinic}</div></div><span class="chip" data-act="call">${ic('phone', 13)}</span></div>
     <div class="row"><div class="icbox">${ic('tooth', 19)}</div><div class="grow"><div class="sm">الخدمة</div><div class="b7 f13">${a.service} · ٢٠ دقيقة</div></div></div>
-    <div class="row"><div class="icbox">${ic('card', 19)}</div><div class="grow"><div class="sm">الدفع</div><div class="b7 f13">${a.method} · ${money(a.price + a.fee)}</div></div><span class="badge ok">مدفوع</span></div>
+    <div class="row"><div class="icbox">${ic('card', 19)}</div><div class="grow"><div class="sm">${pending ? 'المطلوب دفعه' : 'الدفع'}</div><div class="b7 f13">${a.method} · ${money(a.price + a.fee)}</div></div>${pending ? `<span class="badge wait">بانتظار الدفع</span>` : a.payKind === 'cash' ? `<span class="badge wait">في العيادة</span>` : `<span class="badge ok">مدفوع</span>`}</div>
   </div>
 
   <div class="map mt10"><div class="pin">${ic('pin', 18)}</div></div>
 
   ${cancelled ? `<div class="cta" style="margin-top:16px"><button class="btn" data-go="p-doctors">احجز ميعاد جديد</button></div>` : `
   <div class="cta" style="margin-top:16px">
+    ${pending ? `<button class="btn" data-go="p-transfer">${ic('upload', 18)} ${a.proof ? 'غيّر صورة التحويل' : 'ارفع صورة التحويل'}</button>` : ''}
+    ${a.late && a.status === 'مؤكد' && !a.onWay ? `<button class="btn ghost" data-act="onway" data-val="${a.id}" style="margin-bottom:9px">${ic('pin', 18)} أنا في الطريق</button>` : ''}
     <div class="btn-row">
       <button class="btn ghost" data-go="p-reschedule">${ic('refresh', 17)} تعديل</button>
       <button class="btn danger" data-go="p-cancel">${ic('x', 17)} إلغاء الحجز</button>
@@ -823,12 +1024,36 @@ ${sheet(`<div class="flex between" style="text-align:center">
   <div style="flex:1"><div class="b8" style="font-size:20px;color:#B3405E">${AR(cnt('ملغي'))}</div><div class="tiny">ملغي</div></div>
 </div>`)}
 <div class="content">
+  ${S.pays.filter(p => p.status === 'بانتظار').length ? `${sec('مستني تأكيد الدفع', `${AR(S.pays.filter(p => p.status === 'بانتظار').length)} حجز`, 'd-payments')}
+  <div class="card">
+    ${S.pays.filter(p => p.status === 'بانتظار').slice(0, 2).map(p => `<button class="row tap" data-go="d-payments">
+      <div class="icbox" style="background:#FDF1E3;color:#B4761A">${ic('clock', 18)}</div>
+      <div class="grow"><div class="b7 f12.5">${p.name}</div><div class="sm">${p.method} · ${p.time}</div></div>
+      <span class="b8 f12" style="color:#B4761A">${money(p.amount)}</span>
+    </button>`).join('')}
+  </div>
+  <div style="height:6px"></div>` : ''}
+  ${S.bookings.filter(b => b.late).length ? `${sec('متأخرين', 'محتاج قرارك')}
+  <div class="card pad mb10" style="box-shadow:0 0 0 1.5px #F1DFC6;background:#FEFAF3">
+    ${S.bookings.filter(b => b.late).map(b => `<div>
+      <div class="flex center-a gap10">
+        <div class="icbox" style="background:#F6E7CF;color:#B4761A">${ic('clock', 18)}</div>
+        <div class="grow"><div class="b7 f12.5">${b.name}</div><div class="sm">${b.service} · ${b.time} · متأخر ١٠ دقايق</div></div>
+        ${b.onWay ? '<span class="badge ok">في الطريق</span>' : '<span class="badge wait">مفيش إشارة</span>'}
+      </div>
+      <div class="btn-row mt10">
+        <button class="btn sm" data-act="arrive" data-val="${b.id}">استقبال</button>
+        <button class="btn ghost sm" data-act="postpone" data-val="${b.id}">تأجيل</button>
+      </div>
+      <button class="btn soft sm mt6" data-act="noshow" data-val="${b.id}">إلغاء وفتح الميعاد</button>
+    </div>`).join('')}
+  </div>` : ''}
   ${sec('جدول اليوم', `الكل ${AR(S.bookings.length)}`, 'd-bookings')}
   <div class="card">
     ${S.bookings.slice(0, 5).map(b => `<button class="row tap" data-go="d-booking/${b.id}">
       <div style="text-align:center;width:52px;flex:none"><div class="b8 f12">${b.time}</div><div class="tiny">${AR(b.price)}</div></div>
-      <div class="grow"><div class="b7 f12.5">${b.name}</div><div class="sm">${b.service}</div></div>
-      ${badge(b.status)}
+      <div class="grow"><div class="b7 f12.5">${b.name}</div><div class="sm">${b.service}${b.late ? ' · متأخر ١٠ دقايق' : ''}</div></div>
+      ${b.late ? '<span class="badge wait">متأخر</span>' : badge(b.status)}
     </button>`).join('')}
   </div>
 
@@ -858,6 +1083,14 @@ ${sheet(`
     ${badge(b.status)}
   </div>`)}
 <div class="content">
+  ${b.late ? `<div class="card pad" style="background:#FEFAF3;box-shadow:0 0 0 1.5px #F1DFC6;margin-bottom:10px">
+    <div class="flex center-a gap10" style="color:#B4761A">${ic('clock', 19)}<div class="grow"><div class="b7 f12" style="line-height:1.6">متأخر ١٠ دقايق عن ${b.time}</div><div class="tiny" style="margin-top:2px">${b.onWay ? 'المريض قال إنه في الطريق' : 'مفيش إشارة منه لحد دلوقتي'}</div></div></div>
+    <div class="btn-row mt10">
+      <button class="btn sm" data-act="arrive" data-val="${b.id}">استقبال</button>
+      <button class="btn ghost sm" data-act="postpone" data-val="${b.id}">تأجيل</button>
+    </div>
+    <button class="btn soft sm mt6" data-act="noshow" data-val="${b.id}">إلغاء وفتح الميعاد</button>
+  </div>` : ''}
   ${b.note ? `<div class="card pad" style="background:#FDF1E3;box-shadow:none;margin-bottom:10px"><div class="flex center-a gap10" style="color:#B4761A">${ic('alert', 19)}<div class="b7 f12" style="line-height:1.6">ملاحظة مهمة: ${b.note}</div></div></div>` : ''}
   <div class="card">
     <div class="row"><div class="icbox">${ic('tooth', 18)}</div><div class="grow"><div class="sm">الخدمة</div><div class="b7 f12.5">${b.service} · ٢٠ دقيقة</div></div></div>
@@ -939,6 +1172,10 @@ ${sheet(`<div class="week">
       <button class="fchip ${p.open ? 'on' : ''}" data-act="period" data-val="${p.id}">${p.open ? 'مفتوح' : 'مقفول'}</button>
     </div>
   </div>`).join('')}
+  ${S.released.length ? `${sec('مواعيد اتحررت', 'تلقائي')}
+  <div class="card">
+    ${S.released.slice(0, 3).map(r => `<div class="row"><div class="icbox" style="background:#E6F4F0;color:#0F766E">${ic('refresh', 18)}</div><div class="grow"><div class="b7 f12.5">${r.slot} · رجع متاح</div><div class="sm">${r.name} · ${r.why}</div></div><span class="badge ok">متاح</span></div>`).join('')}
+  </div>` : ''}
   ${sec('إعدادات سريعة', 'تعديل')}
   <div class="card">
     <div class="row"><div class="grow"><div class="b7 f12.5">مدة الكشف</div><div class="sm">بين كل مريض والتاني</div></div><span class="chip">٢٠ دقيقة</span></div>
@@ -970,6 +1207,12 @@ ${sheet(`
       <div class="tiny" style="margin-top:2px;color:${S.payMethods[k] ? '#0F766E' : '#B3405E'}">${S.payMethods[k] ? 'مفعل' : 'مقفول'}</div>
     </button>`).join('')}
   </div>
+  ${sec('العربون', S.depositOn ? 'مفعّل' : 'مقفول')}
+  <button class="row tap" data-go="d-deposit">
+    <div class="icbox">${ic('wallet', 18)}</div>
+    <div class="grow"><div class="b7 f12.5">عربون ${money(50)} قبل الحجز</div><div class="sm">${S.depositOn ? 'المريض بيدفع ٥٠ ج.م أونلاين والباقي في العيادة' : 'مش مطلوب · المريض بيدفع كله في العيادة'}</div></div>
+    ${ic('chevL', 16, 'muted')}
+  </button>
   ${sec('سياسة الإلغاء', 'مهم')}
   <div class="card pad">
     <div class="flex center-a gap10">
@@ -992,8 +1235,8 @@ ${sheet(`<div class="filters">
   <div class="card">
     ${list.length ? list.map(b => `<button class="row tap" data-go="d-booking/${b.id}">
       <div style="text-align:center;width:52px;flex:none"><div class="b8 f12">${b.time}</div><div class="tiny">${AR(b.price)}</div></div>
-      <div class="grow"><div class="b7 f12.5">${b.name}</div><div class="sm">${b.service}</div></div>
-      ${badge(b.status)}
+      <div class="grow"><div class="b7 f12.5">${b.name}</div><div class="sm">${b.service}${b.late ? ' · متأخر ١٠ دقايق' : ''}</div></div>
+      ${b.late ? '<span class="badge wait">متأخر</span>' : badge(b.status)}
     </button>`).join('') : `<div class="center" style="padding:34px 14px">
       <div class="icbox lg" style="margin:0 auto 12px">${ic('cal', 22)}</div>
       <div class="b8 f14">مفيش حجوزات ${S.filter}</div>
@@ -1003,6 +1246,45 @@ ${sheet(`<div class="filters">
   </div>
   <button class="btn ghost mt14" data-go="d-new">${ic('plus', 18)} ضيف حجز يدوي</button>
 </div>`, 'd', 'd-bookings');
+};
+
+DP['d-payments'] = () => {
+  const list = S.pays.filter(p => p.status === 'بانتظار');
+  const done = S.pays.filter(p => p.status !== 'بانتظار');
+  const total = list.reduce((s2, p) => s2 + p.amount, 0);
+  return page(`
+${hdr({ sub:'تحويلات مستنية تأكيدك', title:'المدفوعات المعلقة', icon:'chevR', back:true,
+  stats: stat(AR(list.length), 'مستنية تأكيد') + stat(money(total), 'إجمالي المعلّق', true) })}
+<div class="content" style="padding-top:14px">
+  ${list.length ? list.map(p => `<div class="card pad mb10">
+    <div class="flex center-a gap10">
+      <div class="av lg" style="display:grid;place-items:center;background:#E6F4F0;color:#0F766E;font-weight:800">${p.name.slice(0, 1)}</div>
+      <div class="grow"><div class="nm">${p.name}</div><div class="sm">${p.service} · ${p.time}</div></div>
+      <span class="badge wait">بانتظار</span>
+    </div>
+    <div class="hr"></div>
+    <div class="flex between f12" style="margin-bottom:6px"><span class="muted">المبلغ</span><span class="b8">${money(p.amount)}</span></div>
+    <div class="flex between f12" style="margin-bottom:6px"><span class="muted">الطريقة</span><span class="b7">${p.method}</span></div>
+    <div class="flex between f12"><span class="muted">وقت التحويل</span><span class="b7">${p.at}</span></div>
+    <button class="proof-row" data-act="proofview" data-val="${p.id}">${ic('img', 17)}<span>${p.proof || 'مفيش صورة مرفوعة'}</span><span class="tiny teal">اعرض</span></button>
+    <div class="btn-row mt10">
+      <button class="btn sm" data-act="payok" data-val="${p.id}">تأكيد الدفع</button>
+      <button class="btn ghost sm" data-act="payno" data-val="${p.id}">رفض التحويل</button>
+    </div>
+  </div>`).join('') : `<div class="card pad center" style="padding:28px 14px">
+    <div class="icbox lg" style="margin:0 auto 12px">${ic('check', 22)}</div>
+    <div class="b8 f14">مفيش تحويلات معلقة</div>
+    <div class="sm" style="margin-top:6px">كل المدفوعات اتأكدت</div>
+  </div>`}
+  ${done.length ? `${sec('اتأكدت أو اترفضت', `${AR(done.length)} حجز`)}
+  <div class="card">
+    ${done.map(p => `<div class="row"><div class="icbox" style="background:${p.status === 'مؤكد' ? '#DEF5EE;color:#0C7A66' : '#FBE6EC;color:#B3405E'}">${ic(p.status === 'مؤكد' ? 'check' : 'x', 18)}</div><div class="grow"><div class="b7 f12.5">${p.name}</div><div class="sm">${p.method} · ${money(p.amount)}</div></div><span class="badge ${p.status === 'مؤكد' ? 'ok' : 'cancel'}">${p.status}</span></div>`).join('')}
+  </div>` : ''}
+  ${S.released.length ? `${sec('مواعيد رجعت متاحة', 'تلقائي')}
+  <div class="card">
+    ${S.released.map(r => `<div class="row"><div class="icbox" style="background:#E6F4F0;color:#0F766E">${ic('refresh', 18)}</div><div class="grow"><div class="b7 f12.5">${r.slot} · متاح للحجز</div><div class="sm">${r.name} · ${r.why}</div></div><span class="badge ok">متاح</span></div>`).join('')}
+  </div>` : ''}
+</div>`, 'd', 'd-today');
 };
 
 DP['d-new'] = () => page(`
@@ -1044,6 +1326,35 @@ ${sheet(`<div class="flex between" style="text-align:center">
   </div>
 </div>`, 'd', 'd-bookings');
 };
+
+DP['d-deposit'] = () => page(`
+${hdr({ sub:'اختياري · من إعدادات العيادة', title:'العربون', icon:'chevR', back:true })}
+${sheet(`
+  <div class="flex center-a gap10">
+    <div class="icbox lg" style="background:#E6F4F0;color:#0F766E">${ic('wallet', 20)}</div>
+    <div class="grow"><div class="b7 f12.5">عربون قبل الحجز</div><div class="sm">${S.depositOn ? 'مفعّل · ٥٠ ج.م' : 'مقفول'}</div></div>
+    <button class="tg ${S.depositOn ? 'on' : ''}" data-act="deposit"></button>
+  </div>`)}
+<div class="content">
+  ${sec('إيه اللي بيتغير', S.depositOn ? 'مفعّل' : 'مقفول')}
+  <div class="card pad">
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">العربون أونلاين</span><span class="b8 teal">${money(50)}</span></div>
+    <div class="flex between f12" style="margin-bottom:7px"><span class="muted">الباقي في العيادة</span><span class="b7">${money(260)}</span></div>
+    <div class="hr"></div>
+    <div class="tiny muted">بيتخصم من إجمالي الكشف. لو المريض ألغى قبل ٣ ساعات بيرجع كامل.</div>
+  </div>
+  ${sec('المريض هيشوف', S.depositOn ? 'خطوة زيادة' : 'من غير عربون')}
+  <div class="card pad" style="background:#F4FBF9;box-shadow:0 0 0 1px #E2EFEA">
+    <div class="flex center-a gap10">
+      <div class="icbox">${ic('card', 18)}</div>
+      <div class="grow"><div class="b7 f12.5">${S.depositOn ? 'دفع عربون ' + money(50) : 'الدفع في العيادة'}</div><div class="sm">${S.depositOn ? 'بيتأكد فورًا بعد دفع العربون' : 'الحجز بيتأكد على طول من غير أي دفع'}</div></div>
+    </div>
+  </div>
+  <div class="card pad mt10" style="background:#FDF7EC;box-shadow:none">
+    <div class="flex center-a gap10" style="color:#B4761A">${ic('alert', 18)}<div class="tiny b7" style="line-height:1.6">${S.depositOn ? 'العربون بيقلل الغياب، بس بيضيف خطوة دفع للمريض.' : 'من غير عربون في ناس بتحجز ومبتحضرش. لو الغياب زاد فعّله.'}</div></div>
+  </div>
+  <div class="cta" style="margin-top:16px"><button class="btn" data-act="save">حفظ الإعداد</button></div>
+</div>`, 'd', 'd-settings');
 
 DP['d-notifications'] = () => page(`
 ${hdr({ sub:'٢ غير مقروء', title:'الإشعارات', icon:'chevR', back:true })}
@@ -1120,7 +1431,10 @@ const SCREENS = [
   { id:'p-doctor',       g:'p', t:'ملف الدكتور',             d:'نبذة، تقييم، مواعيد متاحة، العيادة على الخريطة، والسعر' },
   { id:'p-booking',      g:'p', t:'حجز ميعاد',               d:'اختيار اليوم والوقت وملاحظات للدكتور' },
   { id:'p-payment',      g:'p', t:'الدفع والتأكيد',           d:'طرق الدفع، النقاط، والإجمالي قبل الدفع' },
-  { id:'p-confirmed',    g:'p', t:'تم الحجز',                d:'تأكيد الحجز + رقم الحجز + إضافة للتقويم' },
+  { id:'p-transfer',     g:'p', t:'تعليمات الدفع',           d:'المبلغ، رقم التحويل، نسخ، عدّاد ٣٠ دقيقة، ورفع صورة الإيصال' },
+  { id:'p-confirmed',    g:'p', t:'تم الحجز',                d:'تأكيد الحجز بعد الدفع بالبطاقة + رقم الحجز' },
+  { id:'p-pending',      g:'p', t:'بانتظار تأكيد الدفع',      d:'الميعاد محجوز مؤقتًا لحد ما نتحقق من التحويل' },
+  { id:'p-expired',      g:'p', t:'انتهت مدة الدفع',          d:'الحجز اتلغى تلقائيًا والميعاد رجع متاح' },
   { id:'p-appointments', g:'p', t:'مواعيدي',                 d:'تاب الجاية واللي فاتت — ومن هنا تفتح التفاصيل' },
   { id:'p-appt',         g:'p', t:'تفاصيل الحجز',            d:'كل تفاصيل الميعاد والدفع + تعديل أو إلغاء' },
   { id:'p-reschedule',   g:'p', t:'تعديل الميعاد',           d:'تغيير اليوم والوقت لنفس الدكتور' },
@@ -1143,6 +1457,8 @@ const SCREENS = [
   { id:'d-schedule',     g:'d', t:'الجدول',                   d:'فترات اليوم مفتوح/مقفول + إعدادات الكشف' },
   { id:'d-clinic',       g:'d', t:'بيانات العيادة',           d:'العنوان، السعر، طرق الدفع، وسياسة الإلغاء' },
   { id:'d-bookings',     g:'d', t:'الحجوزات',                 d:'فلترة الكل/مكتمل/مستني/ملغي' },
+  { id:'d-payments',     g:'d', t:'المدفوعات المعلقة',        d:'تحويلات مستنية تأكيد الدكتور — تأكيد أو رفض + مواعيد اتحررت' },
+  { id:'d-deposit',      g:'d', t:'العربون (اختياري)',        d:'إعداد العيادة: عربون ٥٠ ج.م أونلاين والباقي في العيادة' },
   { id:'d-new',          g:'d', t:'حجز يدوي',                 d:'إضافة مريض من الاستقبال' },
   { id:'d-stats',        g:'d', t:'الإحصائيات',               d:'الإيراد والحضور وتوزيع الخدمات' },
   { id:'d-notifications',g:'d', t:'إشعارات الدكتور',          d:'حجز جديد، إلغاء، تقييم، وتحصيل' },
@@ -1159,6 +1475,7 @@ function render(id, push = true) {
   const [base, param] = String(id).split('/');
   const fn = P[base] || DP[base];
   if (!fn) return;
+  if (window.__cdT) { clearInterval(window.__cdT); window.__cdT = null; }
   if (push && current !== id) hist.push(current);
   current = id;
   scr.innerHTML = fn(param) + '<div class="toast" id="toast"></div>';
@@ -1179,21 +1496,12 @@ function render(id, push = true) {
     }
   }
   history.replaceState(null, '', '#' + id);
+  if (base === 'p-transfer' || base === 'p-pending') startCd();
   const otp = $('.otp input:last-child', scr);
   if (otp) otp.focus({ preventScroll: true });
 }
 
 function go(id) {
-  if (id === 'p-confirmed') {
-    const d = doc(S.doctor);
-    const code = 'NL-' + (4800 + S.appts.length + 21);
-    S.appts.unshift({
-      id: 'a' + (S.appts.length + 1), doc: d.id,
-      when: S.day + ' ديسمبر · ' + S.slot, short: S.day + ' ديسمبر', time: S.slot,
-      service: d.spec, price: d.price, fee: 10, status: 'مؤكد', code,
-      method: S.method === 'instapay' ? 'إنستاباي' : S.method === 'vodafone' ? 'فودافون كاش' : 'كاش في العيادة'
-    });
-  }
   render(id);
 }
 
@@ -1261,6 +1569,87 @@ scr.addEventListener('click', e => {
       toast('تمت إضافة الحجز لـ ' + nm);
       return go('d-bookings');
     }
+    case 'checkout': {
+      if (S.method === 'card' || S.method === 'cash') {
+        const a = makeBooking('مؤكد');
+        holdSlot(a.time);
+        return go('p-confirmed');
+      }
+      S.proof = ''; S.proofData = ''; S.cd = 1800;
+      const a = makeBooking('بانتظار تأكيد الدفع');
+      holdSlot(a.time);
+      S.pays.unshift({ id: 'pp' + Date.now(), name: 'محمد سامي', time: a.time, service: a.service, amount: a.price + a.fee, method: a.method, at: 'دلوقتي', proof: '', status: 'بانتظار' });
+      return go('p-transfer');
+    }
+    case 'confirmTransfer': {
+      const a = curAppt();
+      if (!S.proof && !a.proof) { toast('ارفع صورة التحويل الأول عشان نقدر نتأكد'); return; }
+      a.proof = S.proof || a.proof; a.proofData = S.proofData || a.proofData;
+      const pay = S.pays.find(x => x.status === 'بانتظار' && x.name === 'محمد سامي');
+      if (pay) pay.proof = a.proof;
+      render('p-pending', true);
+      return toast('وصلنا التحويل · هنأكد حجزك أول ما نتحقق منه');
+    }
+    case 'copy': {
+      try { if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {}); } catch (e) {}
+      return toast('تم نسخ ' + val);
+    }
+    case 'reproof': {
+      S.proof = ''; S.proofData = '';
+      const a = curAppt(); a.proof = ''; a.proofData = '';
+      return render(current, false);
+    }
+    case 'switchcard': S.method = 'card'; return go('p-payment');
+    case 'releaseHold': {
+      const a = curAppt();
+      a.status = 'ملغي';
+      releaseSlot(a.time);
+      render('p-appointments', false);
+      return toast('تم إلغاء الحجز والميعاد رجع متاح');
+    }
+    case 'payok': {
+      const p = S.pays.find(x => x.id === val);
+      if (p) p.status = 'مؤكد';
+      render(current, false);
+      return toast('تم تأكيد الدفع' + (p ? ' · ' + p.name : ''));
+    }
+    case 'payno': {
+      const p = S.pays.find(x => x.id === val);
+      if (p) p.status = 'مرفوض';
+      render(current, false);
+      return toast('تم رفض التحويل · هيتبعت للمريض يرفع صورة تانية');
+    }
+    case 'proofview': return toast('بتفتح صورة التحويل');
+    case 'arrive': {
+      const b = S.bookings.find(x => x.id === val);
+      if (b) { b.late = false; b.arrived = true; }
+      render(current, false);
+      return toast('تم استقبال ' + (b ? b.name : '') + ' · متأخر ١٠ دقايق');
+    }
+    case 'postpone': {
+      const b = S.bookings.find(x => x.id === val);
+      if (b) { b.late = false; b.time = '٩:٠٠ م'; }
+      render(current, false);
+      return toast('اتأجل لـ ٩:٠٠ م · ' + (b ? b.name : ''));
+    }
+    case 'noshow': {
+      const b = S.bookings.find(x => x.id === val);
+      if (b) {
+        b.status = 'لم يحضر'; b.late = false;
+        S.released.unshift({ name: b.name, slot: b.time, why: 'مفيش إشارة · الدكتور سجله لم يحضر', at: 'دلوقتي' });
+      }
+      render(current, false);
+      return toast('اتقفل الحجز · الميعاد رجع متاح');
+    }
+    case 'onway': {
+      const a = S.appts.find(x => x.id === val) || curAppt();
+      a.onWay = true;
+      const b = S.bookings.find(x => x.name === 'محمد سامي');
+      if (b) b.onWay = true;
+      render(current, false);
+      return toast('العيادة عرفت إنك في الطريق');
+    }
+    case 'deposit': S.depositOn = !S.depositOn; render(current, false); return;
     case 'save': return toast('تم الحفظ ✓');
     case 'logout': return go(current[0] === 'd' ? 'd-login' : 'p-onboard');
     case 'call': return toast('بنفتح الاتصال بالعيادة ٠١٠ ٢١٣٢ ٤٥٧٦');
@@ -1279,6 +1668,20 @@ scr.addEventListener('click', e => {
 
 scr.addEventListener('input', e => {
   if (e.target.id === 'q') filterDocs(e.target.value);
+});
+
+scr.addEventListener('change', e => {
+  if (e.target.id !== 'proofFile') return;
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    S.proof = f.name; S.proofData = r.result;
+    const a = curAppt(); a.proof = f.name; a.proofData = r.result;
+    render(current, false);
+    toast('تم رفع صورة التحويل');
+  };
+  r.readAsDataURL(f);
 });
 
 function filterDocs(q) {
